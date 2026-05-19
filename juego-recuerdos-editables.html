@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Y si alguien pudiera editar tus recuerdos? — El Código de Aya</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--g:#4AE54A;--g2:#B8FF00;--b:#00AAFF;--gold:#C8A84B;--dk:#050A1A;--w:#F0EEE8;--mu:#8A9BB0;--red:#ff4d6d;--vio:#b48cff}
+html,body{min-height:100vh;background:linear-gradient(135deg,#050A1A 0%,#0A1428 100%);color:var(--w);font-family:'Raleway',sans-serif;overflow-x:hidden}
+#pts{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.pt{position:absolute;border-radius:50%;opacity:0;animation:fall linear infinite}
+@keyframes fall{0%{opacity:0;transform:translateY(-10px)}10%{opacity:1}90%{opacity:.3}100%{opacity:0;transform:translateY(100vh)}}
+.wrap{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:36px 20px 80px}
+.brand{text-align:center;margin-bottom:34px}
+.b-tag{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:14px;opacity:.85}
+.b-title{font-family:'Orbitron',monospace;font-size:clamp(18px,4.8vw,28px);font-weight:900;line-height:1.15;margin-bottom:8px;text-shadow:0 0 40px rgba(74,229,74,.4)}
+.b-title span{color:var(--g)}
+.b-sub{font-size:13px;color:var(--mu);font-weight:300}
+.b-line{width:60px;height:2px;background:linear-gradient(90deg,var(--g),var(--gold));margin:18px auto 0;box-shadow:0 0 12px rgba(74,229,74,.5)}
+.intro{background:rgba(0,170,255,.06);border:1px solid rgba(0,170,255,.2);border-radius:8px;padding:22px;margin-bottom:24px;position:relative;overflow:hidden}
+.intro::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--b);box-shadow:0 0 10px var(--b)}
+.i-lbl{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:3px;color:var(--b);margin-bottom:8px}
+.intro p{font-size:13.5px;line-height:1.75;color:#C8D8E8;font-weight:300;margin-bottom:8px}
+.intro p:last-child{margin-bottom:0}
+.intro strong{color:var(--w);font-weight:600}
+.hud{background:rgba(5,10,26,.88);border:1px solid rgba(74,229,74,.18);border-radius:12px;padding:16px;margin-bottom:22px;backdrop-filter:blur(10px)}
+.hud-title{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:3px;color:var(--gold);margin-bottom:12px;text-transform:uppercase}
+.stat{margin-bottom:10px}
+.stat:last-child{margin-bottom:0}
+.stat-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.stat-name{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:2px;color:#C8D8E8;text-transform:uppercase}
+.stat-val{font-family:'Orbitron',monospace;font-size:8px;color:var(--mu)}
+.track{height:7px;background:rgba(255,255,255,.06);border-radius:10px;overflow:hidden}
+.fill{height:100%;border-radius:10px;transition:width .45s ease;box-shadow:0 0 10px rgba(74,229,74,.4)}
+#memFill{background:linear-gradient(90deg,var(--g),var(--gold))}
+#ancFill{background:linear-gradient(90deg,var(--b),var(--g))}
+#intFill{background:linear-gradient(90deg,var(--red),#ff9f43)}
+.pb{background:rgba(255,255,255,.06);border-radius:4px;height:4px;margin-bottom:8px;overflow:hidden}
+.pf{height:100%;background:linear-gradient(90deg,var(--g),var(--gold));border-radius:4px;transition:width .6s ease;box-shadow:0 0 10px rgba(74,229,74,.5)}
+.pt-txt{font-family:'Orbitron',monospace;font-size:8px;color:var(--mu);letter-spacing:2px;text-align:right;margin-bottom:22px}
+.card{background:rgba(5,10,26,.9);border:1px solid rgba(74,229,74,.2);border-radius:12px;padding:28px;margin-bottom:18px;backdrop-filter:blur(10px);animation:fi .5s ease}
+@keyframes fi{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.q-num{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:3px;color:var(--g);margin-bottom:12px;text-transform:uppercase}
+.scene{background:rgba(0,170,255,.05);border:1px solid rgba(0,170,255,.14);border-radius:8px;padding:14px;margin-bottom:18px;font-size:12.5px;line-height:1.7;color:#BFD4E8}
+.q-txt{font-size:clamp(14px,3vw,18px);font-weight:600;line-height:1.45;color:var(--w);margin-bottom:20px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:13px 16px;text-align:left;cursor:pointer;font-family:'Raleway',sans-serif;font-size:13px;color:#C0D0E0;line-height:1.45;position:relative;overflow:hidden;transition:all .2s ease;width:100%}
+.opt::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--g);transform:scaleY(0);transition:transform .2s}
+.opt:hover{border-color:rgba(74,229,74,.4);background:rgba(74,229,74,.06);color:var(--w);transform:translateX(3px)}
+.opt:hover::before,.opt.sel::before{transform:scaleY(1)}
+.opt.sel{border-color:var(--g);background:rgba(74,229,74,.1);color:var(--w)}
+.feedback{display:none;margin-top:16px;background:rgba(200,168,75,.07);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:14px;font-size:12.5px;line-height:1.65;color:#D8CFA8}
+.feedback.show{display:block}
+.next-btn{background:transparent;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:11px 20px;color:var(--mu);font-family:'Raleway',sans-serif;font-size:13px;cursor:pointer;transition:all .2s;margin-top:16px;width:100%}
+.next-btn:hover{border-color:var(--g);color:var(--g)}
+.r-card{background:rgba(5,10,26,.94);border:1px solid rgba(200,168,75,.35);border-radius:12px;padding:36px 24px;text-align:center;backdrop-filter:blur(12px);animation:fi .7s ease}
+.r-ico{font-size:44px;margin-bottom:14px}
+.r-lbl{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:4px;color:var(--gold);margin-bottom:10px;text-transform:uppercase}
+.r-title{font-family:'Orbitron',monospace;font-size:clamp(14px,3.5vw,20px);font-weight:900;line-height:1.25;margin-bottom:18px;color:var(--w);white-space:pre-line}
+.r-pct{font-family:'Orbitron',monospace;font-size:clamp(38px,8vw,58px);font-weight:900;color:var(--g);text-shadow:0 0 28px rgba(74,229,74,.6);line-height:1;margin-bottom:6px}
+.r-pct-lbl{font-size:10px;color:var(--mu);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px}
+.r-desc{font-size:13.5px;line-height:1.75;color:#C0D0E0;font-weight:300;max-width:500px;margin:0 auto 24px;text-align:left}
+.ab-wrap{background:rgba(255,255,255,.06);border-radius:6px;height:7px;margin:14px 0 5px;overflow:hidden}
+.ab{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--g),var(--gold));box-shadow:0 0 10px rgba(74,229,74,.5);transition:width 1.2s ease}
+.ab-lbls{display:flex;justify-content:space-between;font-size:8px;color:var(--mu);letter-spacing:1px;margin-bottom:28px}
+.aya-q{background:rgba(74,229,74,.06);border-left:3px solid var(--g);border-radius:0 8px 8px 0;padding:16px 18px;margin:20px 0;text-align:left}
+.aya-q-lbl{font-family:'Orbitron',monospace;font-size:7px;letter-spacing:3px;color:var(--g);margin-bottom:7px;text-transform:uppercase}
+.aya-q p{font-style:italic;font-size:13.5px;line-height:1.7;color:#C8D8C8}
+.aya-q cite{display:block;font-size:10px;color:var(--mu);margin-top:7px;font-style:normal;letter-spacing:1px}
+.libro-box{background:rgba(200,168,75,.06);border:1px solid rgba(200,168,75,.25);border-radius:10px;padding:20px;margin:20px 0;text-align:left}
+.libro-lbl{font-family:'Orbitron',monospace;font-size:7px;letter-spacing:3px;color:var(--gold);margin-bottom:8px;text-transform:uppercase}
+.libro-txt{font-size:13px;line-height:1.7;color:#C8C0A0;font-weight:300;margin-bottom:14px}
+.cta-am{display:block;border:1px solid rgba(200,168,75,.5);color:var(--gold);font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-align:center;padding:14px 20px;border-radius:7px;text-decoration:none;cursor:pointer;transition:all .25s;background:rgba(200,168,75,.08)}
+.cta-am:hover{background:rgba(200,168,75,.18);border-color:var(--gold);color:#FFD700}
+.social-links{display:flex;flex-direction:column;gap:8px;margin:20px 0}
+.social-btn{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:8px;text-decoration:none;font-family:'Raleway',sans-serif;font-size:13px;font-weight:600;transition:all .2s;border:1px solid transparent;cursor:pointer}
+.social-tiktok{background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.15);color:var(--w)}
+.social-youtube{background:rgba(255,0,0,.1);border-color:rgba(255,0,0,.3);color:#FF6B6B}
+.social-instagram{background:rgba(200,100,200,.1);border-color:rgba(200,100,200,.3);color:#E0A0E0}
+.social-ico{font-size:18px;width:24px;text-align:center;flex-shrink:0}
+.share-box{background:rgba(74,229,74,.05);border:1px solid rgba(74,229,74,.15);border-radius:10px;padding:20px;margin-top:20px;text-align:center}
+.share-lbl{font-family:'Orbitron',monospace;font-size:7px;letter-spacing:3px;color:var(--g);margin-bottom:8px;text-transform:uppercase}
+.share-preview{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:14px;margin-bottom:14px;text-align:left;font-size:11.5px;line-height:1.7;color:#9AB8A0;white-space:pre-line;font-family:'Raleway',sans-serif;word-break:break-word}
+.share-btn{background:var(--g);color:#050A1A;border:none;border-radius:7px;padding:13px 24px;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;width:100%;display:block}
+.restart-btn{background:transparent;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:10px 24px;color:var(--mu);font-family:'Raleway',sans-serif;font-size:12px;cursor:pointer;transition:all .2s;margin-top:16px;display:inline-block}
+.restart-btn:hover{border-color:var(--g);color:var(--g)}
+.start-btn{display:block;background:var(--g);color:#050A1A;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-align:center;padding:15px 24px;border-radius:8px;border:none;cursor:pointer;transition:all .25s;box-shadow:0 0 20px rgba(74,229,74,.3);width:100%}
+.start-btn:hover{background:var(--g2);box-shadow:0 0 30px rgba(74,229,74,.5);transform:translateY(-2px)}
+.hidden{display:none!important}
+.footer{text-align:center;margin-top:56px;padding-top:20px;border-top:1px solid rgba(255,255,255,.06)}
+.footer p{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:3px;color:rgba(200,168,75,.35)}
+@media(max-width:480px){.wrap{padding:20px 14px 60px}.card,.r-card{padding:20px 16px}.hud{padding:14px}}
+</style>
+</head>
+<body>
+<div id="pts"></div>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="b-tag">Juego interactivo &middot; Memoria emocional &middot; El Código de Aya</div>
+    <h1 class="b-title">&iquest;Y si alguien pudiera <span>editar tus recuerdos?</span></h1>
+    <p class="b-sub">Un juego sobre manipulación, memoria y el vínculo invisible que protege lo que amas.</p>
+    <div class="b-line"></div>
+  </div>
+
+  <div class="intro">
+    <div class="i-lbl">// Misión</div>
+    <p>Imagina que una intrusión invisible intenta alterar tu recuerdo más importante. No lo borra de golpe: cambia un matiz, enfría una emoción, desplaza una imagen y siembra duda donde antes había certeza.</p>
+    <p>Tu objetivo es proteger ese recuerdo sin caer en negación, control, bloqueo o posesión. Para ganar, tendrás que distinguir la señal verdadera de la imitación y volver a tu centro antes de que la intrusión se fije.</p>
+  </div>
+
+  <div class="hud">
+    <div class="hud-title">Estado del recuerdo</div>
+    <div class="stat">
+      <div class="stat-row"><span class="stat-name">Integridad del recuerdo</span><span class="stat-val" id="memVal">72%</span></div>
+      <div class="track"><div class="fill" id="memFill" style="width:72%"></div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-row"><span class="stat-name">Ancla verdadera</span><span class="stat-val" id="ancVal">40%</span></div>
+      <div class="track"><div class="fill" id="ancFill" style="width:40%"></div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-row"><span class="stat-name">Nivel de intrusión</span><span class="stat-val" id="intVal">38%</span></div>
+      <div class="track"><div class="fill" id="intFill" style="width:38%"></div></div>
+    </div>
+  </div>
+
+  <div class="pb"><div class="pf" id="pf" style="width:0%"></div></div>
+  <div class="pt-txt" id="pt">FASE 0 / 6</div>
+
+  <div id="startScreen">
+    <div class="card" style="text-align:center;padding:44px 24px">
+      <div style="font-size:42px;margin-bottom:18px">&#129504;</div>
+      <div class="q-num">PROTOCOLO MEMORIA &middot; MODO INTERACTIVO</div>
+      <div class="q-txt" style="text-align:center">6 fases.<br>Un recuerdo bajo ataque.</div>
+      <p style="font-size:12px;color:var(--mu);margin-bottom:26px">No ganas borrando el dolor. Ganas protegiendo lo verdadero.</p>
+      <button class="start-btn" id="startBtn">&#8594; INICIAR JUEGO</button>
+    </div>
+  </div>
+
+  <div id="qScreen" class="hidden">
+    <div class="card" id="qCard">
+      <div class="q-num" id="qNum"></div>
+      <div class="scene" id="sceneTxt"></div>
+      <div class="q-txt" id="qTxt"></div>
+      <div class="opts" id="opts"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <button class="next-btn hidden" id="nextBtn">Continuar &#8594;</button>
+  </div>
+
+  <div id="rScreen" class="hidden">
+    <div class="r-card">
+      <div class="r-ico" id="rIco"></div>
+      <div class="r-lbl">// Juego completado</div>
+      <div class="r-title" id="rTitle"></div>
+      <div class="r-pct" id="rPct"></div>
+      <div class="r-pct-lbl">integridad final del recuerdo</div>
+      <div class="ab-wrap"><div class="ab" id="ab" style="width:0%"></div></div>
+      <div class="ab-lbls"><span>RECUERDO ALTERADO</span><span>MEMORIA INVIOLABLE</span></div>
+      <p class="r-desc" id="rDesc"></p>
+
+      <div class="aya-q">
+        <div class="aya-q-lbl">// Inspirado en El Código de Aya &middot; Libro 2 &middot; Capítulo 4</div>
+        <p id="aQ"></p>
+        <cite id="aC"></cite>
+      </div>
+
+      <div class="social-links">
+        <a href="https://www.tiktok.com/@elcodigodeaya" target="_blank" rel="noopener" class="social-btn social-tiktok">
+          <span class="social-ico">&#127911;</span>TikTok @elcodigodeaya
+        </a>
+        <a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener" class="social-btn social-youtube">
+          <span class="social-ico">&#9654;</span>YouTube @elcodigodeaya_BS
+        </a>
+        <a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener" class="social-btn social-instagram">
+          <span class="social-ico">&#128247;</span>Instagram @elcodigodeaya
+        </a>
+      </div>
+
+      <div class="libro-box">
+        <div class="libro-lbl">// El Código de Aya &middot; Blanca Suárez Álvarez</div>
+        <p class="libro-txt" id="libroTxt"></p>
+        <a href="https://amzn.eu/d/09SzyP6j" target="_blank" rel="noopener" class="cta-am">&#128214; Ver El Código de Aya en Amazon</a>
+      </div>
+
+      <div class="share-box">
+        <div class="share-lbl">// Comparte tu resultado</div>
+        <div class="share-preview" id="sharePreview"></div>
+        <button class="share-btn" id="shareBtn">&#8594; COMPARTIR MI RESULTADO</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:16px">
+      <button class="restart-btn" id="restartBtn">&#8635; Repetir el juego</button>
+    </div>
+  </div>
+
+  <div class="footer"><p>EL CÓDIGO DE AYA &middot; &copy; 2025 BLANCA SUÁREZ ÁLVAREZ</p></div>
+</div>
+
+<script>
+(function(){
+
+  var phases = [
+    {
+      n:"FASE 1 · El primer cambio",
+      scene:"Notas que un recuerdo importante empieza a sentirse distinto. La imagen sigue ahí, pero algo se ha enfriado: una risa pierde fuerza, una mirada se vuelve borrosa, una emoción parece menos real.",
+      q:"¿Cuál es tu primer movimiento?",
+      o:[
+        {t:"Analizarlo desde fuera y buscar una explicación lógica antes de hacer nada.",mem:-6,anc:0,int:8,fb:"La lógica ayuda, pero si tardas demasiado la intrusión gana espacio. El ataque no empieza en la superficie: empieza alterando la carga emocional."},
+        {t:"Cerrar el recuerdo a la fuerza para que nada pueda tocarlo.",mem:4,anc:0,int:4,fb:"Contienes parte del daño, pero proteger desde la rigidez puede convertir el recuerdo en una cárcel."},
+        {t:"Reconocer que algo valioso está siendo tocado y volver primero a la emoción verdadera.",mem:14,anc:4,int:-6,fb:"Buena decisión. Nombrar lo que está siendo atacado permite protegerlo antes de que la duda lo reescriba."}
+      ]
+    },
+    {
+      n:"FASE 2 · La defensa equivocada",
+      scene:"La intrusión insiste. No intenta destruir el recuerdo de golpe; intenta volverlo menos intenso, menos tuyo, menos importante. Empiezas a preguntarte si quizá lo habías exagerado.",
+      q:"¿Cómo respondes?",
+      o:[
+        {t:"Acepto la duda y dejo que el recuerdo se vuelva más neutro para que duela menos.",mem:-12,anc:-2,int:12,fb:"La neutralidad puede parecer alivio, pero aquí funciona como borrado emocional. La intrusión gana terreno."},
+        {t:"Busco una ancla: una frase, un gesto, una sensación corporal o un ritmo que me devuelva a lo que sé que fue real.",mem:16,anc:12,int:-10,fb:"Correcto. Un ancla verdadera no fuerza el recuerdo: le devuelve densidad."},
+        {t:"Me enfado y lucho contra todo lo que cuestione mi versión.",mem:2,anc:0,int:5,fb:"La rabia puede darte energía, pero también puede nublar la precisión. Proteger no es atacar todo lo que incomoda."}
+      ]
+    },
+    {
+      n:"FASE 3 · La voz familiar",
+      scene:"Aparece una señal que parece ayudarte. Suena familiar, casi perfecta. Te calma rápido, pero algo en ella no termina de tener raíz.",
+      q:"¿Qué haces con esa señal?",
+      o:[
+        {t:"La sigo porque si me calma, debe ser buena.",mem:-10,anc:-8,int:12,fb:"Peligroso. No toda calma es verdad. A veces la imitación entra precisamente porque resulta cómoda."},
+        {t:"La comparo con mi ancla verdadera: si solo copia la forma pero no sostiene el vínculo, la rechazo.",mem:16,anc:16,int:-14,fb:"Exacto. La señal verdadera no solo suena conocida: te devuelve a ti sin vaciar lo que amas."},
+        {t:"Silencio todas las señales para no confundirme.",mem:0,anc:-10,int:4,fb:"Cerrar todo evita el engaño, pero también corta tus apoyos. La clave es discernir, no aislarte."}
+      ]
+    },
+    {
+      n:"FASE 4 · El dolor dentro del recuerdo",
+      scene:"Descubres que el recuerdo no era perfecto. Tiene amor, pero también pérdida, contradicción o una herida que preferirías no mirar.",
+      q:"¿Qué parte decides conservar?",
+      o:[
+        {t:"Solo la parte bonita. Si elimino lo doloroso, el recuerdo queda protegido.",mem:-8,anc:0,int:8,fb:"Quitar el dolor puede parecer protección, pero también cambia la verdad del recuerdo."},
+        {t:"Todo: la belleza, la herida, la contradicción y lo que todavía significa para mí.",mem:18,anc:10,int:-10,fb:"Muy buena decisión. Una memoria profunda no necesita ser perfecta para ser sagrada."},
+        {t:"Nada. Si duele, prefiero dejarlo atrás.",mem:-14,anc:-4,int:10,fb:"Abandonar el recuerdo evita sentir, pero también entrega el centro a la intrusión."}
+      ]
+    },
+    {
+      n:"FASE 5 · Proteger sin poseer",
+      scene:"Una parte de ti quiere tomar el control. Quiere vigilar, cerrar, dominar el recuerdo y no permitir que nada ni nadie se acerque.",
+      q:"¿Qué eliges?",
+      o:[
+        {t:"Controlarlo todo. Si lo domino, nadie podrá cambiarlo.",mem:-10,anc:-4,int:8,fb:"El control puede parecer seguridad, pero también deforma el vínculo. Lo protegido deja de respirar."},
+        {t:"Negar el impulso de control y fingir que no existe.",mem:-4,anc:0,int:4,fb:"Negar no integra. El impulso sigue actuando por debajo."},
+        {t:"Sentir el impulso sin convertirlo en dominio. Proteger no es poseer.",mem:18,anc:8,int:-12,fb:"Exacto. La protección madura no ocupa el lugar del recuerdo: lo respeta."}
+      ]
+    },
+    {
+      n:"FASE 6 · El centro responde",
+      scene:"La intrusión hace un último intento. Ya no ataca la imagen, sino la certeza. Quiere que dudes de lo que ese recuerdo significa para ti.",
+      q:"¿Cuál es tu última defensa?",
+      o:[
+        {t:"Una versión perfecta del recuerdo, aunque no sea completamente real.",mem:-12,anc:0,int:10,fb:"La perfección falsa no protege. Solo reemplaza una manipulación por otra."},
+        {t:"La verdad emocional: puede doler, puede no ser perfecta, pero sé lo que significó.",mem:22,anc:16,int:-18,fb:"Has activado la defensa más fuerte. Lo verdadero no necesita ser impecable para resistir."},
+        {t:"La indiferencia. Si dejo de sentir, ya no podrán tocarme.",mem:-16,anc:-10,int:8,fb:"La indiferencia parece invulnerabilidad, pero en realidad vacía el centro que intentabas proteger."}
+      ]
+    }
+  ];
+
+  var results = [
+    {
+      min:0,max:49,
+      ico:"&#9889;",
+      title:"RECUERDO\nVULNERABLE",
+      pct:"32%",
+      ab:32,
+      desc:"La intrusión ha conseguido alterar demasiado la estabilidad del recuerdo. Has tendido a responder desde la duda, el bloqueo, la negación o el control. Tu memoria emocional sigue teniendo fuerza, pero necesita una ancla más clara para no ser reescrita por presiones externas.",
+      aq:"Cuando alguien consigue que dudes de lo que sentiste, no siempre está corrigiendo tu memoria. A veces está entrando en ella.",
+      ac:"Inspirado en El Código de Aya · Libro 2 · Capítulo 4 — La llave",
+      libro:"Este juego nace del capítulo La llave, donde el ataque no se dirige contra un sistema externo, sino contra un recuerdo sagrado. La pregunta que deja abierta es simple: ¿qué parte de ti protege lo que amas cuando alguien intenta cambiar su significado?"
+    },
+    {
+      min:50,max:69,
+      ico:"&#128274;",
+      title:"DEFENSA\nINCOMPLETA",
+      pct:"58%",
+      ab:58,
+      desc:"Has logrado contener parte de la intrusión, pero todavía confundes protección con cierre o calma con verdad. Tu recuerdo no se ha perdido, pero necesita que distingas mejor entre una ancla real y una imitación cómoda.",
+      aq:"No toda voz familiar te devuelve a ti. Algunas solo imitan la forma para entrar más hondo.",
+      ac:"Inspirado en El Código de Aya · Libro 2 · Capítulo 4 — La llave",
+      libro:"En La llave, la defensa no consiste en borrar el dolor ni aislar el recuerdo, sino en recuperar su densidad verdadera. Tu resultado indica que el núcleo resiste, aunque aún puede ser confundido."
+    },
+    {
+      min:70,max:86,
+      ico:"&#128273;",
+      title:"NÚCLEO\nPROTEGIDO",
+      pct:"81%",
+      ab:81,
+      desc:"Has entendido la lógica profunda del juego: un recuerdo importante no se salva volviéndolo perfecto, sino permitiendo que conserve su verdad completa. Has usado el ancla, has detectado la imitación y has protegido sin poseer.",
+      aq:"Lo que fue verdadero no necesita ser perfecto. Necesita no ser vaciado.",
+      ac:"Inspirado en El Código de Aya · Libro 2 · Capítulo 4 — La llave",
+      libro:"Tu recorrido conecta con el centro simbólico del capítulo: hay vínculos que no se defienden con fuerza bruta, sino con presencia, reconocimiento y una memoria que no acepta ser reducida a una versión falsa."
+    },
+    {
+      min:87,max:100,
+      ico:"&#128142;",
+      title:"MEMORIA\nINVIOLABLE",
+      pct:"98%",
+      ab:98,
+      desc:"Has completado el juego con máxima coherencia. Has protegido el recuerdo sin manipularlo, has distinguido la señal verdadera de la imitación y has transformado el impulso de control en respeto. La intrusión fracasa porque no puede falsificar lo que está sostenido por una verdad emocional profunda.",
+      aq:"Podían tocar la imagen, pero no podían tocar el amor que la sostenía.",
+      ac:"Inspirado en El Código de Aya · Libro 2 · Capítulo 4 — La llave",
+      libro:"Este resultado representa la defensa más limpia: la memoria no queda intacta porque sea perfecta, sino porque conserva su raíz. En El Código de Aya, esa raíz es lo que ninguna intrusión puede atravesar sin revelar su propia falsedad."
+    }
+  ];
+
+  var cur=0, selected=null;
+  var mem=72, anc=40, intr=38;
+
+  var startScreen=document.getElementById("startScreen");
+  var qScreen=document.getElementById("qScreen");
+  var rScreen=document.getElementById("rScreen");
+  var qCard=document.getElementById("qCard");
+  var qNum=document.getElementById("qNum");
+  var sceneTxt=document.getElementById("sceneTxt");
+  var qTxt=document.getElementById("qTxt");
+  var opts=document.getElementById("opts");
+  var feedback=document.getElementById("feedback");
+  var nextBtn=document.getElementById("nextBtn");
+  var pf=document.getElementById("pf");
+  var pt=document.getElementById("pt");
+
+  function clamp(n){return Math.max(0,Math.min(100,n));}
+
+  function updateHud(){
+    mem=clamp(mem); anc=clamp(anc); intr=clamp(intr);
+    document.getElementById("memVal").textContent=mem+"%";
+    document.getElementById("ancVal").textContent=anc+"%";
+    document.getElementById("intVal").textContent=intr+"%";
+    document.getElementById("memFill").style.width=mem+"%";
+    document.getElementById("ancFill").style.width=anc+"%";
+    document.getElementById("intFill").style.width=intr+"%";
+  }
+
+  (function(){
+    var c=["#4AE54A","#C8A84B","#00AAFF"];
+    for(var i=0;i<24;i++){
+      var d=document.createElement("div");
+      d.className="pt";
+      var s=Math.random()*4+2;
+      d.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(Math.random()*100)+"%;background:"+c[i%c.length]+";animation-duration:"+(Math.random()*12+8)+"s;animation-delay:"+(-Math.random()*12)+"s;opacity:0";
+      document.getElementById("pts").appendChild(d);
+    }
+  })();
+
+  document.getElementById("startBtn").addEventListener("click",function(){
+    startScreen.classList.add("hidden");
+    qScreen.classList.remove("hidden");
+    render();
+  });
+
+  function render(){
+    selected=null;
+    feedback.classList.remove("show");
+    feedback.textContent="";
+    nextBtn.classList.add("hidden");
+
+    var p=phases[cur];
+    qNum.textContent=p.n;
+    sceneTxt.textContent=p.scene;
+    qTxt.textContent=p.q;
+    opts.innerHTML="";
+
+    p.o.forEach(function(op,i){
+      var b=document.createElement("button");
+      b.className="opt";
+      b.textContent=op.t;
+      b.addEventListener("click",function(){
+        if(selected!==null)return;
+        selected=op;
+        document.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel");});
+        b.classList.add("sel");
+        mem+=op.mem;
+        anc+=op.anc;
+        intr+=op.int;
+        updateHud();
+        feedback.textContent=op.fb;
+        feedback.classList.add("show");
+        nextBtn.classList.remove("hidden");
+      });
+      opts.appendChild(b);
+    });
+
+    var pct=Math.round((cur/phases.length)*100);
+    pf.style.width=pct+"%";
+    pt.textContent="FASE "+(cur+1)+" / "+phases.length;
+    qCard.style.animation="none";
+    qCard.offsetHeight;
+    qCard.style.animation="fi .5s ease";
+  }
+
+  nextBtn.addEventListener("click",function(){
+    cur++;
+    if(cur<phases.length){
+      render();
+    }else{
+      showResult();
+    }
+  });
+
+  function finalScore(){
+    return clamp(Math.round((mem*0.55)+(anc*0.30)+((100-intr)*0.15)));
+  }
+
+  function showResult(){
+    pf.style.width="100%";
+    pt.textContent="JUEGO COMPLETADO";
+    qScreen.classList.add("hidden");
+    rScreen.classList.remove("hidden");
+
+    var s=finalScore();
+    var r=results.find(function(x){return s>=x.min && s<=x.max;}) || results[0];
+
+    document.getElementById("rIco").innerHTML=r.ico;
+    document.getElementById("rTitle").textContent=r.title;
+    document.getElementById("rPct").textContent=r.pct;
+    document.getElementById("rDesc").textContent=r.desc;
+    document.getElementById("aQ").textContent=r.aq;
+    document.getElementById("aC").textContent=r.ac;
+    document.getElementById("libroTxt").textContent=r.libro;
+
+    setTimeout(function(){
+      document.getElementById("ab").style.width=r.ab+"%";
+    },400);
+
+    var shareText="Mi resultado en ¿Y si alguien pudiera editar tus recuerdos?: "+r.pct+"\n"+r.title.replace("\n"," ")+"\n\n"+r.aq+"\n\nHaz el juego → @elcodigodeaya";
+    document.getElementById("sharePreview").textContent=shareText;
+
+    document.getElementById("shareBtn").onclick=function(){
+      if(navigator.share){
+        navigator.share({title:"¿Y si alguien pudiera editar tus recuerdos?",text:shareText,url:window.location.href}).catch(function(){});
+      }else{
+        navigator.clipboard.writeText(shareText+" "+window.location.href).then(function(){
+          document.getElementById("shareBtn").textContent="✓ COPIADO AL PORTAPAPELES";
+          setTimeout(function(){document.getElementById("shareBtn").textContent="→ COMPARTIR MI RESULTADO";},2500);
+        }).catch(function(){});
+      }
+    };
+  }
+
+  document.getElementById("restartBtn").addEventListener("click",function(){
+    cur=0; selected=null; mem=72; anc=40; intr=38;
+    updateHud();
+    document.getElementById("ab").style.width="0%";
+    rScreen.classList.add("hidden");
+    qScreen.classList.remove("hidden");
+    render();
+  });
+
+  updateHud();
+
+})();
+</script>
+</body>
+</html>
