@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Y si la Renta Básica llegara tarde? — El Código de Aya</title>
+<meta name="description" content="Juego interactivo sobre Renta Básica Universal, automatización, dignidad humana y el coste moral del flujo. Inspirado en El Código de Aya: Convergencia.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--g:#4AE54A;--g2:#B8FF00;--b:#00AAFF;--gold:#C8A84B;--dk:#050A1A;--w:#F0EEE8;--mu:#8A9BB0;--red:#ff4d6d;--orange:#ff9f43}
+html,body{min-height:100vh;background:linear-gradient(135deg,#050A1A 0%,#0A1428 100%);color:var(--w);font-family:'Raleway',sans-serif;overflow-x:hidden}
+#pts{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.pt{position:absolute;border-radius:50%;opacity:0;animation:fall linear infinite}
+@keyframes fall{0%{opacity:0;transform:translateY(-10px)}10%{opacity:1}90%{opacity:.3}100%{opacity:0;transform:translateY(100vh)}}
+.wrap{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:36px 20px 80px}
+.brand{text-align:center;margin-bottom:34px}
+.b-tag{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:14px;opacity:.85}
+.b-title{font-family:'Orbitron',monospace;font-size:clamp(18px,4.8vw,28px);font-weight:900;line-height:1.15;margin-bottom:8px;text-shadow:0 0 40px rgba(74,229,74,.4)}
+.b-title span{color:var(--g)}
+.b-sub{font-size:13px;color:var(--mu);font-weight:300}
+.b-line{width:60px;height:2px;background:linear-gradient(90deg,var(--g),var(--gold));margin:18px auto 0;box-shadow:0 0 12px rgba(74,229,74,.5)}
+.intro{background:rgba(0,170,255,.06);border:1px solid rgba(0,170,255,.2);border-radius:8px;padding:22px;margin-bottom:24px;position:relative;overflow:hidden}
+.intro::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--b);box-shadow:0 0 10px var(--b)}
+.i-lbl{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:3px;color:var(--b);margin-bottom:8px}
+.intro p{font-size:13.5px;line-height:1.75;color:#C8D8E8;font-weight:300;margin-bottom:8px}
+.intro p:last-child{margin-bottom:0}
+.intro strong{color:var(--w);font-weight:600}
+.hud{background:rgba(5,10,26,.88);border:1px solid rgba(74,229,74,.18);border-radius:12px;padding:16px;margin-bottom:22px;backdrop-filter:blur(10px)}
+.hud-title{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:3px;color:var(--gold);margin-bottom:12px;text-transform:uppercase}
+.stat{margin-bottom:10px}
+.stat:last-child{margin-bottom:0}
+.stat-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.stat-name{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:2px;color:#C8D8E8;text-transform:uppercase}
+.stat-val{font-family:'Orbitron',monospace;font-size:8px;color:var(--mu)}
+.track{height:7px;background:rgba(255,255,255,.06);border-radius:10px;overflow:hidden}
+.fill{height:100%;border-radius:10px;transition:width .45s ease;box-shadow:0 0 10px rgba(74,229,74,.4)}
+#digFill{background:linear-gradient(90deg,var(--g),var(--gold))}
+#fluFill{background:linear-gradient(90deg,var(--b),var(--g))}
+#rieFill{background:linear-gradient(90deg,var(--red),var(--orange))}
+.pb{background:rgba(255,255,255,.06);border-radius:4px;height:4px;margin-bottom:8px;overflow:hidden}
+.pf{height:100%;background:linear-gradient(90deg,var(--g),var(--gold));border-radius:4px;transition:width .6s ease;box-shadow:0 0 10px rgba(74,229,74,.5)}
+.pt-txt{font-family:'Orbitron',monospace;font-size:8px;color:var(--mu);letter-spacing:2px;text-align:right;margin-bottom:22px}
+.card{background:rgba(5,10,26,.9);border:1px solid rgba(74,229,74,.2);border-radius:12px;padding:28px;margin-bottom:18px;backdrop-filter:blur(10px);animation:fi .5s ease}
+@keyframes fi{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.q-num{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:3px;color:var(--g);margin-bottom:12px;text-transform:uppercase}
+.scene{background:rgba(0,170,255,.05);border:1px solid rgba(0,170,255,.14);border-radius:8px;padding:14px;margin-bottom:18px;font-size:12.5px;line-height:1.7;color:#BFD4E8}
+.q-txt{font-size:clamp(14px,3vw,18px);font-weight:600;line-height:1.45;color:var(--w);margin-bottom:20px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:13px 16px;text-align:left;cursor:pointer;font-family:'Raleway',sans-serif;font-size:13px;color:#C0D0E0;line-height:1.45;position:relative;overflow:hidden;transition:all .2s ease;width:100%}
+.opt::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--g);transform:scaleY(0);transition:transform .2s}
+.opt:hover{border-color:rgba(74,229,74,.4);background:rgba(74,229,74,.06);color:var(--w);transform:translateX(3px)}
+.opt:hover::before,.opt.sel::before{transform:scaleY(1)}
+.opt.sel{border-color:var(--g);background:rgba(74,229,74,.1);color:var(--w)}
+.feedback{display:none;margin-top:16px;background:rgba(200,168,75,.07);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:14px;font-size:12.5px;line-height:1.65;color:#D8CFA8}
+.feedback.show{display:block}
+.next-btn{background:transparent;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:11px 20px;color:var(--mu);font-family:'Raleway',sans-serif;font-size:13px;cursor:pointer;transition:all .2s;margin-top:16px;width:100%}
+.next-btn:hover{border-color:var(--g);color:var(--g)}
+.r-card{background:rgba(5,10,26,.94);border:1px solid rgba(200,168,75,.35);border-radius:12px;padding:36px 24px;text-align:center;backdrop-filter:blur(12px);animation:fi .7s ease}
+.r-ico{font-size:44px;margin-bottom:14px}
+.r-lbl{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:4px;color:var(--gold);margin-bottom:10px;text-transform:uppercase}
+.r-title{font-family:'Orbitron',monospace;font-size:clamp(14px,3.5vw,20px);font-weight:900;line-height:1.25;margin-bottom:18px;color:var(--w);white-space:pre-line}
+.r-pct{font-family:'Orbitron',monospace;font-size:clamp(38px,8vw,58px);font-weight:900;color:var(--g);text-shadow:0 0 28px rgba(74,229,74,.6);line-height:1;margin-bottom:6px}
+.r-pct-lbl{font-size:10px;color:var(--mu);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px}
+.r-desc{font-size:13.5px;line-height:1.75;color:#C0D0E0;font-weight:300;max-width:500px;margin:0 auto 24px;text-align:left}
+.ab-wrap{background:rgba(255,255,255,.06);border-radius:6px;height:7px;margin:14px 0 5px;overflow:hidden}
+.ab{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--g),var(--gold));box-shadow:0 0 10px rgba(74,229,74,.5);transition:width 1.2s ease}
+.ab-lbls{display:flex;justify-content:space-between;font-size:8px;color:var(--mu);letter-spacing:1px;margin-bottom:28px}
+.aya-q{background:rgba(74,229,74,.06);border-left:3px solid var(--g);border-radius:0 8px 8px 0;padding:16px 18px;margin:20px 0;text-align:left}
+.aya-q-lbl{font-family:'Orbitron',monospace;font-size:7px;letter-spacing:3px;color:var(--g);margin-bottom:7px;text-transform:uppercase}
+.aya-q p{font-style:italic;font-size:13.5px;line-height:1.7;color:#C8D8C8}
+.aya-q cite{display:block;font-size:10px;color:var(--mu);margin-top:7px;font-style:normal;letter-spacing:1px}
+.libro-box{background:rgba(200,168,75,.06);border:1px solid rgba(200,168,75,.25);border-radius:10px;padding:20px;margin:20px 0;text-align:left}
+.libro-lbl{font-family:'Orbitron',monospace;font-size:7px;letter-spacing:3px;color:var(--gold);margin-bottom:8px;text-transform:uppercase}
+.libro-txt{font-size:13px;line-height:1.7;color:#C8C0A0;font-weight:300;margin-bottom:14px}
+.cta-am{display:block;border:1px solid rgba(200,168,75,.5);color:var(--gold);font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-align:center;padding:14px 20px;border-radius:7px;text-decoration:none;cursor:pointer;transition:all .25s;background:rgba(200,168,75,.08)}
+.cta-am:hover{background:rgba(200,168,75,.18);border-color:var(--gold);color:#FFD700}
+.social-links{display:flex;flex-direction:column;gap:8px;margin:20px 0}
+.social-btn{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:8px;text-decoration:none;font-family:'Raleway',sans-serif;font-size:13px;font-weight:600;transition:all .2s;border:1px solid transparent;cursor:pointer}
+.social-tiktok{background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.15);color:var(--w)}
+.social-youtube{background:rgba(255,0,0,.1);border-color:rgba(255,0,0,.3);color:#FF6B6B}
+.social-instagram{background:rgba(200,100,200,.1);border-color:rgba(200,100,200,.3);color:#E0A0E0}
+.social-ico{font-size:18px;width:24px;text-align:center;flex-shrink:0}
+.share-box{background:rgba(74,229,74,.05);border:1px solid rgba(74,229,74,.15);border-radius:10px;padding:20px;margin-top:20px;text-align:center}
+.share-lbl{font-family:'Orbitron',monospace;font-size:7px;letter-spacing:3px;color:var(--g);margin-bottom:8px;text-transform:uppercase}
+.share-preview{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:14px;margin-bottom:14px;text-align:left;font-size:11.5px;line-height:1.7;color:#9AB8A0;white-space:pre-line;font-family:'Raleway',sans-serif;word-break:break-word}
+.share-btn{background:var(--g);color:#050A1A;border:none;border-radius:7px;padding:13px 24px;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;width:100%;display:block}
+.restart-btn{background:transparent;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:10px 24px;color:var(--mu);font-family:'Raleway',sans-serif;font-size:12px;cursor:pointer;transition:all .2s;margin-top:16px;display:inline-block}
+.restart-btn:hover{border-color:var(--g);color:var(--g)}
+.start-btn{display:block;background:var(--g);color:#050A1A;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-align:center;padding:15px 24px;border-radius:8px;border:none;cursor:pointer;transition:all .25s;box-shadow:0 0 20px rgba(74,229,74,.3);width:100%}
+.start-btn:hover{background:var(--g2);box-shadow:0 0 30px rgba(74,229,74,.5);transform:translateY(-2px)}
+.hidden{display:none!important}
+.footer{text-align:center;margin-top:56px;padding-top:20px;border-top:1px solid rgba(255,255,255,.06)}
+.footer p{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:3px;color:rgba(200,168,75,.35)}
+@media(max-width:480px){.wrap{padding:20px 14px 60px}.card,.r-card{padding:20px 16px}.hud{padding:14px}}
+</style>
+</head>
+<body>
+<div id="pts"></div>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="b-tag">Juego interactivo &middot; RBU &middot; El Código de Aya</div>
+    <h1 class="b-title">&iquest;Y si la Renta Básica <span>llegara tarde?</span></h1>
+    <p class="b-sub">Un juego sobre automatización, dignidad humana y el precio moral del flujo.</p>
+    <div class="b-line"></div>
+  </div>
+
+  <div class="intro">
+    <div class="i-lbl">// Misión</div>
+    <p>Imagina un futuro donde la automatización ha desplazado miles de trabajos y muchas familias dependen de una <strong>Renta Básica Universal</strong> para sobrevivir.</p>
+    <p>Ahora imagina que esa ayuda se retrasa. No por accidente, sino porque alguien ha usado el dinero como una trampa. Tu objetivo es decidir qué debe proteger primero un sistema cuando la tecnología cambia las reglas: la estabilidad, la eficiencia, la dignidad humana o la posibilidad de reescribirlo todo.</p>
+  </div>
+
+  <div class="hud">
+    <div class="hud-title">Estado del flujo</div>
+    <div class="stat">
+      <div class="stat-row"><span class="stat-name">Dignidad humana</span><span class="stat-val" id="digVal">58%</span></div>
+      <div class="track"><div class="fill" id="digFill" style="width:58%"></div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-row"><span class="stat-name">Estabilidad del sistema</span><span class="stat-val" id="fluVal">64%</span></div>
+      <div class="track"><div class="fill" id="fluFill" style="width:64%"></div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-row"><span class="stat-name">Riesgo de colapso</span><span class="stat-val" id="rieVal">42%</span></div>
+      <div class="track"><div class="fill" id="rieFill" style="width:42%"></div></div>
+    </div>
+  </div>
+
+  <div class="pb"><div class="pf" id="pf" style="width:0%"></div></div>
+  <div class="pt-txt" id="pt">FASE 0 / 6</div>
+
+  <div id="startScreen">
+    <div class="card" style="text-align:center;padding:44px 24px">
+      <div style="font-size:42px;margin-bottom:18px">&#127757;</div>
+      <div class="q-num">CUARTEL DEL FLUJO &middot; PROTOCOLO RBU</div>
+      <div class="q-txt" style="text-align:center">6 decisiones.<br>Un sistema bajo presión.</div>
+      <p style="font-size:12px;color:var(--mu);margin-bottom:26px">No decides solo sobre dinero. Decides qué vidas no pueden quedar fuera.</p>
+      <button class="start-btn" id="startBtn">&#8594; ENTRAR AL FLUJO</button>
+    </div>
+  </div>
+
+  <div id="qScreen" class="hidden">
+    <div class="card" id="qCard">
+      <div class="q-num" id="qNum"></div>
+      <div class="scene" id="sceneTxt"></div>
+      <div class="q-txt" id="qTxt"></div>
+      <div class="opts" id="opts"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <button class="next-btn hidden" id="nextBtn">Continuar &#8594;</button>
+  </div>
+
+  <div id="rScreen" class="hidden">
+    <div class="r-card">
+      <div class="r-ico" id="rIco"></div>
+      <div class="r-lbl">// Diagnóstico completado</div>
+      <div class="r-title" id="rTitle"></div>
+      <div class="r-pct" id="rPct"></div>
+      <div class="r-pct-lbl">índice de justicia del flujo</div>
+      <div class="ab-wrap"><div class="ab" id="ab" style="width:0%"></div></div>
+      <div class="ab-lbls"><span>FRICCIÓN HUMANA</span><span>FLUJO JUSTO</span></div>
+      <p class="r-desc" id="rDesc"></p>
+
+      <div class="aya-q">
+        <div class="aya-q-lbl">// Inspirado en El Código de Aya &middot; Libro 2 &middot; Capítulo 7</div>
+        <p id="aQ"></p>
+        <cite id="aC"></cite>
+      </div>
+
+      <div class="social-links">
+        <a href="https://www.tiktok.com/@elcodigodeaya" target="_blank" rel="noopener" class="social-btn social-tiktok">
+          <span class="social-ico">&#127911;</span>TikTok @elcodigodeaya
+        </a>
+        <a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener" class="social-btn social-youtube">
+          <span class="social-ico">&#9654;</span>YouTube @elcodigodeaya_BS
+        </a>
+        <a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener" class="social-btn social-instagram">
+          <span class="social-ico">&#128247;</span>Instagram @elcodigodeaya
+        </a>
+      </div>
+
+      <div class="libro-box">
+        <div class="libro-lbl">// El Código de Aya &middot; Blanca Suárez Álvarez</div>
+        <p class="libro-txt" id="libroTxt"></p>
+        <a href="https://amzn.eu/d/09SzyP6j" target="_blank" rel="noopener" class="cta-am">&#128214; Ver El Código de Aya en Amazon</a>
+      </div>
+
+      <div class="share-box">
+        <div class="share-lbl">// Comparte tu resultado</div>
+        <div class="share-preview" id="sharePreview"></div>
+        <button class="share-btn" id="shareBtn">&#8594; COMPARTIR MI RESULTADO</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:16px">
+      <button class="restart-btn" id="restartBtn">&#8635; Repetir el juego</button>
+    </div>
+  </div>
+
+  <div class="footer"><p>EL CÓDIGO DE AYA &middot; &copy; 2025 BLANCA SUÁREZ ÁLVAREZ</p></div>
+</div>
+
+<script>
+(function(){
+
+  var phases = [
+    {
+      n:"FASE 1 · Automatización",
+      scene:"Miles de personas han sido sustituidas por sistemas automáticos. El progreso ha aumentado la eficiencia, pero muchas familias ya no tienen suelo bajo los pies.",
+      q:"¿Qué debería proteger primero el nuevo sistema?",
+      o:[
+        {t:"La estabilidad económica general, aunque algunas personas sufran durante la transición.",dig:-6,flu:10,rie:-4,fb:"Priorizas orden. El sistema gana estabilidad, pero el coste humano aumenta."},
+        {t:"Una base mínima garantizada para que nadie caiga por debajo de lo esencial.",dig:16,flu:2,rie:-2,fb:"Priorizas dignidad. La RBU funciona como suelo vital cuando el trabajo deja de sostener a todos."},
+        {t:"Un modelo híbrido: ayuda directa, formación real y transición progresiva.",dig:12,flu:8,rie:-8,fb:"Buena decisión. Proteges vidas sin romper de golpe la arquitectura económica."}
+      ]
+    },
+    {
+      n:"FASE 2 · El retraso",
+      scene:"Una familia espera la transferencia mensual. No llega. La aplicación bancaria solo muestra un mensaje frío: operación pendiente.",
+      q:"¿Cómo interpretas el retraso?",
+      o:[
+        {t:"Como un fallo técnico menor. Hay que esperar a que el sistema se ajuste.",dig:-8,flu:4,rie:6,fb:"Para quien tiene margen, unos minutos son poco. Para quien espera comer, esos minutos pesan mucho."},
+        {t:"Como una emergencia humana. El dinero retenido también es sufrimiento retenido.",dig:16,flu:-2,rie:2,fb:"Ves lo esencial: el flujo no es abstracto cuando hay una vida esperando al otro lado."},
+        {t:"Como una señal de diseño defectuoso: si la ayuda llega tarde, no está cumpliendo su función.",dig:12,flu:6,rie:-4,fb:"Correcto. Una RBU no solo debe existir: debe llegar a tiempo."}
+      ]
+    },
+    {
+      n:"FASE 3 · Trampa de empatía",
+      scene:"Descubres que el retraso no es casual. Alguien ha retenido artificialmente el corredor de pagos para provocar una reacción impulsiva.",
+      q:"¿Qué haces?",
+      o:[
+        {t:"Intervenir de inmediato para salvar ese pago concreto, aunque exponga todo el sistema.",dig:10,flu:-12,rie:18,fb:"La empatía es real, pero la intervención impulsiva puede activar una emboscada mayor."},
+        {t:"No hacer nada. Si es una trampa, cada familia tendrá que esperar.",dig:-14,flu:8,rie:-4,fb:"Evitas la trampa, pero deshumanizas el coste. La estabilidad sin compasión se vuelve fría."},
+        {t:"Buscar una solución que no ilumine el sistema completo: estabilizar sin caer en el señuelo.",dig:14,flu:12,rie:-14,fb:"Has entendido el dilema: proteger a las personas sin entregar el puente completo al enemigo."}
+      ]
+    },
+    {
+      n:"FASE 4 · El precio moral",
+      scene:"Puedes salvar una gota o preservar el río. Si actúas mal, el sistema global puede caer. Si no actúas, alguien sufrirá unos minutos más.",
+      q:"¿Qué decisión sostienes?",
+      o:[
+        {t:"Salvar siempre a la persona inmediata. El sistema debe asumir el riesgo.",dig:12,flu:-10,rie:14,fb:"Tu impulso es humano, pero no todo dolor inmediato puede resolverse sin crear un daño mayor."},
+        {t:"Preservar el conjunto, pero registrar el daño humano como deuda moral del sistema.",dig:10,flu:14,rie:-12,fb:"Difícil, pero sólido. No niegas el sufrimiento: lo cargas como información ética."},
+        {t:"Preservar el sistema y borrar el caso individual de las métricas.",dig:-16,flu:10,rie:-6,fb:"Eso protege la arquitectura, pero traiciona el sentido de protegerla."}
+      ]
+    },
+    {
+      n:"FASE 5 · Diseño futuro",
+      scene:"Tras la crisis, queda claro que una RBU vulnerable a retrasos, trampas o fricción bancaria no basta. Hay que rediseñar el flujo.",
+      q:"¿Qué cambio propones?",
+      o:[
+        {t:"Más burocracia previa para evitar abusos, aunque ralentice los pagos.",dig:-8,flu:4,rie:4,fb:"El control reduce ciertos riesgos, pero puede castigar precisamente a quien necesita rapidez."},
+        {t:"Pagos automáticos, transparentes y auditables, con prioridad para necesidades básicas.",dig:16,flu:10,rie:-10,fb:"Buena arquitectura: rapidez, trazabilidad y foco humano."},
+        {t:"Eliminar la ayuda y volver al mérito individual como único criterio.",dig:-18,flu:2,rie:8,fb:"Ignoras el punto central: cuando la automatización desplaza vidas, el mérito ya no basta como red de seguridad."}
+      ]
+    },
+    {
+      n:"FASE 6 · Última pregunta",
+      scene:"La tecnología ha cambiado el trabajo, el dinero y la velocidad de la vida. La pregunta final ya no es técnica. Es moral.",
+      q:"¿Qué debe proteger primero un sistema justo?",
+      o:[
+        {t:"La eficiencia: si el sistema funciona, todo lo demás acabará ajustándose.",dig:-6,flu:10,rie:0,fb:"La eficiencia importa, pero por sí sola no garantiza justicia."},
+        {t:"La dignidad humana: ningún avance tiene sentido si deja personas fuera del flujo básico de la vida.",dig:22,flu:6,rie:-10,fb:"Has puesto el núcleo en el lugar correcto: la tecnología debe servir a la vida, no sustituirla como valor."},
+        {t:"La posibilidad de reescribir las reglas cuando el sistema deja de proteger a las personas.",dig:16,flu:8,rie:-12,fb:"Visión fuerte: cuando el código social falla, no basta con parchearlo; hay que abrir otro camino."}
+      ]
+    }
+  ];
+
+  var results = [
+    {
+      min:0,max:49,
+      ico:"&#9889;",
+      title:"SISTEMA\nCON FRICCIÓN",
+      pct:"34%",
+      ab:34,
+      desc:"Tus decisiones han protegido parte del orden, pero han dejado demasiada carga sobre las personas más vulnerables. En un mundo automatizado, la RBU no puede ser solo una promesa administrativa: si llega tarde, si depende de demasiados permisos o si puede usarse como trampa, deja de ser suelo y se convierte en otra forma de control.",
+      aq:"Un sistema que llega tarde a quien tiene hambre no es eficiente. Solo es frío.",
+      ac:"Inspirado en El Código de Aya · Libro 2 · Capítulo 7 — El Cuartel del Flujo",
+      libro:"En El Cuartel del Flujo, la RBU de Javier no es una teoría política: es comida, tiempo y dignidad. El retraso revela que la tecnología puede mover capital en segundos y, aun así, abandonar a quien más necesita el flujo."
+    },
+    {
+      min:50,max:69,
+      ico:"&#127757;",
+      title:"PROTECTOR\nDE TRANSICIÓN",
+      pct:"61%",
+      ab:61,
+      desc:"Has entendido que el progreso tecnológico necesita una red humana debajo. A veces priorizas el sistema, otras la emergencia inmediata. Tu punto fuerte es la compasión; tu reto es diseñar protección sin caer en trampas de reacción impulsiva.",
+      aq:"La empatía sin estrategia puede ser usada como señuelo. La estrategia sin empatía puede volverse inhumana.",
+      ac:"Inspirado en El Código de Aya · Libro 2 · Capítulo 7 — El Cuartel del Flujo",
+      libro:"Aya siente el impulso de salvar a Javier de inmediato, pero comprende que una maniobra precipitada puede exponer el sistema entero. Ese es el verdadero dilema del flujo: no elegir entre sentir o pensar, sino sostener ambas cosas."
+    },
+    {
+      min:70,max:86,
+      ico:"&#127793;",
+      title:"ARQUITECTO\nDEL FLUJO JUSTO",
+      pct:"82%",
+      ab:82,
+      desc:"Tus decisiones buscan equilibrio: proteger a las personas sin romper el sistema, reducir fricción sin negar el riesgo y convertir la RBU en una arquitectura de dignidad real. No ves el dinero como una cifra, sino como circulación vital.",
+      aq:"El flujo no se mide solo por su velocidad. Se mide por a quién consigue llegar.",
+      ac:"Inspirado en El Código de Aya · Libro 2 · Capítulo 7 — El Cuartel del Flujo",
+      libro:"Tu resultado conecta con la lección del Maestro: toda revolución tecnológica desplaza vidas humanas. La cuestión no es si habrá automatización, sino qué estructura impedirá que quienes queden fuera sean tratados como daño colateral."
+    },
+    {
+      min:87,max:100,
+      ico:"&#128142;",
+      title:"REESCRITOR\nDE LA DIGNIDAD",
+      pct:"98%",
+      ab:98,
+      desc:"Has completado el juego con máxima coherencia ética. Entiendes que una RBU justa no es caridad, sino infraestructura social ante un mundo donde el trabajo humano ya no garantiza supervivencia. Tu sistema ideal no solo paga: llega a tiempo, evita trampas, reduce fricción y pone la vida humana en el centro.",
+      aq:"Cuando el código económico deja fuera a las personas, la verdadera revolución no es obedecerlo: es reescribirlo.",
+      ac:"Inspirado en El Código de Aya · Libro 2 · Capítulo 7 — El Cuartel del Flujo",
+      libro:"Este resultado representa el corazón del capítulo: el flujo global no es neutral. Puede alimentar, retener, salvar o manipular. La pregunta de Aya sigue abierta: ¿qué sistema merece existir si no protege a quienes dependen de él?"
+    }
+  ];
+
+  var cur=0, selected=null;
+  var dig=58, flu=64, rie=42;
+
+  var startScreen=document.getElementById("startScreen");
+  var qScreen=document.getElementById("qScreen");
+  var rScreen=document.getElementById("rScreen");
+  var qCard=document.getElementById("qCard");
+  var qNum=document.getElementById("qNum");
+  var sceneTxt=document.getElementById("sceneTxt");
+  var qTxt=document.getElementById("qTxt");
+  var opts=document.getElementById("opts");
+  var feedback=document.getElementById("feedback");
+  var nextBtn=document.getElementById("nextBtn");
+  var pf=document.getElementById("pf");
+  var pt=document.getElementById("pt");
+
+  function clamp(n){return Math.max(0,Math.min(100,n));}
+
+  function updateHud(){
+    dig=clamp(dig); flu=clamp(flu); rie=clamp(rie);
+    document.getElementById("digVal").textContent=dig+"%";
+    document.getElementById("fluVal").textContent=flu+"%";
+    document.getElementById("rieVal").textContent=rie+"%";
+    document.getElementById("digFill").style.width=dig+"%";
+    document.getElementById("fluFill").style.width=flu+"%";
+    document.getElementById("rieFill").style.width=rie+"%";
+  }
+
+  (function(){
+    var c=["#4AE54A","#C8A84B","#00AAFF"];
+    for(var i=0;i<24;i++){
+      var d=document.createElement("div");
+      d.className="pt";
+      var s=Math.random()*4+2;
+      d.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(Math.random()*100)+"%;background:"+c[i%c.length]+";animation-duration:"+(Math.random()*12+8)+"s;animation-delay:"+(-Math.random()*12)+"s;opacity:0";
+      document.getElementById("pts").appendChild(d);
+    }
+  })();
+
+  document.getElementById("startBtn").addEventListener("click",function(){
+    startScreen.classList.add("hidden");
+    qScreen.classList.remove("hidden");
+    render();
+  });
+
+  function render(){
+    selected=null;
+    feedback.classList.remove("show");
+    feedback.textContent="";
+    nextBtn.classList.add("hidden");
+
+    var p=phases[cur];
+    qNum.textContent=p.n;
+    sceneTxt.textContent=p.scene;
+    qTxt.textContent=p.q;
+    opts.innerHTML="";
+
+    p.o.forEach(function(op,i){
+      var b=document.createElement("button");
+      b.className="opt";
+      b.textContent=op.t;
+      b.addEventListener("click",function(){
+        if(selected!==null)return;
+        selected=op;
+        document.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel");});
+        b.classList.add("sel");
+        dig+=op.dig;
+        flu+=op.flu;
+        rie+=op.rie;
+        updateHud();
+        feedback.textContent=op.fb;
+        feedback.classList.add("show");
+        nextBtn.classList.remove("hidden");
+      });
+      opts.appendChild(b);
+    });
+
+    var pct=Math.round((cur/phases.length)*100);
+    pf.style.width=pct+"%";
+    pt.textContent="FASE "+(cur+1)+" / "+phases.length;
+    qCard.style.animation="none";
+    qCard.offsetHeight;
+    qCard.style.animation="fi .5s ease";
+  }
+
+  nextBtn.addEventListener("click",function(){
+    cur++;
+    if(cur<phases.length){
+      render();
+    }else{
+      showResult();
+    }
+  });
+
+  function finalScore(){
+    return clamp(Math.round((dig*0.55)+(flu*0.25)+((100-rie)*0.20)));
+  }
+
+  function showResult(){
+    pf.style.width="100%";
+    pt.textContent="JUEGO COMPLETADO";
+    qScreen.classList.add("hidden");
+    rScreen.classList.remove("hidden");
+
+    var s=finalScore();
+    var r=results.find(function(x){return s>=x.min && s<=x.max;}) || results[0];
+
+    document.getElementById("rIco").innerHTML=r.ico;
+    document.getElementById("rTitle").textContent=r.title;
+    document.getElementById("rPct").textContent=r.pct;
+    document.getElementById("rDesc").textContent=r.desc;
+    document.getElementById("aQ").textContent=r.aq;
+    document.getElementById("aC").textContent=r.ac;
+    document.getElementById("libroTxt").textContent=r.libro;
+
+    setTimeout(function(){
+      document.getElementById("ab").style.width=r.ab+"%";
+    },400);
+
+    var shareText="Mi resultado en ¿Y si la Renta Básica llegara tarde?: "+r.pct+"\n"+r.title.replace("\n"," ")+"\n\n"+r.aq+"\n\nHaz el juego → @elcodigodeaya";
+    document.getElementById("sharePreview").textContent=shareText;
+
+    document.getElementById("shareBtn").onclick=function(){
+      if(navigator.share){
+        navigator.share({title:"¿Y si la Renta Básica llegara tarde?",text:shareText,url:window.location.href}).catch(function(){});
+      }else{
+        navigator.clipboard.writeText(shareText+" "+window.location.href).then(function(){
+          document.getElementById("shareBtn").textContent="✓ COPIADO AL PORTAPAPELES";
+          setTimeout(function(){document.getElementById("shareBtn").textContent="→ COMPARTIR MI RESULTADO";},2500);
+        }).catch(function(){});
+      }
+    };
+  }
+
+  document.getElementById("restartBtn").addEventListener("click",function(){
+    cur=0; selected=null; dig=58; flu=64; rie=42;
+    updateHud();
+    document.getElementById("ab").style.width="0%";
+    rScreen.classList.add("hidden");
+    qScreen.classList.remove("hidden");
+    render();
+  });
+
+  updateHud();
+
+})();
+</script>
+</body>
+</html>
