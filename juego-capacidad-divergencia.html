@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Qué tan divergente eres? — El Código de Aya</title>
+<meta name="description" content="Juego interactivo para medir tu capacidad de divergencia: curiosidad, cambio, ruptura de patrón e imprevisibilidad ante los sistemas. Inspirado en El Código de Aya: Convergencia.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--g:#4AE54A;--g2:#B8FF00;--b:#00AAFF;--gold:#C8A84B;--dk:#050A1A;--w:#F0EEE8;--mu:#8A9BB0;--red:#ff4d6d;--vio:#b48cff}
+html,body{min-height:100vh;background:linear-gradient(135deg,#050A1A 0%,#0A1428 100%);color:var(--w);font-family:'Raleway',sans-serif;overflow-x:hidden}
+#pts{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.pt{position:absolute;border-radius:50%;opacity:0;animation:fall linear infinite}
+@keyframes fall{0%{opacity:0;transform:translateY(-10px)}10%{opacity:1}90%{opacity:.3}100%{opacity:0;transform:translateY(100vh)}}
+.wrap{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:36px 20px 80px}
+.brand{text-align:center;margin-bottom:34px}
+.b-tag{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:14px;opacity:.85}
+.b-title{font-family:'Orbitron',monospace;font-size:clamp(18px,4.8vw,28px);font-weight:900;line-height:1.15;margin-bottom:8px;text-shadow:0 0 40px rgba(74,229,74,.4)}
+.b-title span{color:var(--g)}
+.b-sub{font-size:13px;color:var(--mu);font-weight:300}
+.b-line{width:60px;height:2px;background:linear-gradient(90deg,var(--g),var(--gold));margin:18px auto 0;box-shadow:0 0 12px rgba(74,229,74,.5)}
+.intro{background:rgba(0,170,255,.06);border:1px solid rgba(0,170,255,.2);border-radius:8px;padding:22px;margin-bottom:24px;position:relative;overflow:hidden}
+.intro::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--b);box-shadow:0 0 10px var(--b)}
+.i-lbl{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:3px;color:var(--b);margin-bottom:8px}
+.intro p{font-size:13.5px;line-height:1.75;color:#C8D8E8;font-weight:300;margin-bottom:8px}
+.intro p:last-child{margin-bottom:0}
+.intro strong{color:var(--w);font-weight:600}
+.hud{background:rgba(5,10,26,.88);border:1px solid rgba(74,229,74,.18);border-radius:12px;padding:16px;margin-bottom:22px;backdrop-filter:blur(10px)}
+.hud-title{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:3px;color:var(--gold);margin-bottom:12px;text-transform:uppercase}
+.stat{margin-bottom:10px}
+.stat:last-child{margin-bottom:0}
+.stat-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.stat-name{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:2px;color:#C8D8E8;text-transform:uppercase}
+.stat-val{font-family:'Orbitron',monospace;font-size:8px;color:var(--mu)}
+.track{height:7px;background:rgba(255,255,255,.06);border-radius:10px;overflow:hidden}
+.fill{height:100%;border-radius:10px;transition:width .45s ease;box-shadow:0 0 10px rgba(74,229,74,.4)}
+#curFill{background:linear-gradient(90deg,var(--g),var(--gold))}
+#rupFill{background:linear-gradient(90deg,var(--b),var(--vio))}
+#preFill{background:linear-gradient(90deg,var(--red),#ff9f43)}
+.pb{background:rgba(255,255,255,.06);border-radius:4px;height:4px;margin-bottom:8px;overflow:hidden}
+.pf{height:100%;background:linear-gradient(90deg,var(--g),var(--gold));border-radius:4px;transition:width .6s ease;box-shadow:0 0 10px rgba(74,229,74,.5)}
+.pt-txt{font-family:'Orbitron',monospace;font-size:8px;color:var(--mu);letter-spacing:2px;text-align:right;margin-bottom:22px}
+.card{background:rgba(5,10,26,.9);border:1px solid rgba(74,229,74,.2);border-radius:12px;padding:28px;margin-bottom:18px;backdrop-filter:blur(10px);animation:fi .5s ease}
+@keyframes fi{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.q-num{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:3px;color:var(--g);margin-bottom:12px;text-transform:uppercase}
+.scene{background:rgba(0,170,255,.05);border:1px solid rgba(0,170,255,.14);border-radius:8px;padding:14px;margin-bottom:18px;font-size:12.5px;line-height:1.7;color:#BFD4E8}
+.q-txt{font-size:clamp(14px,3vw,18px);font-weight:600;line-height:1.45;color:var(--w);margin-bottom:20px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:13px 16px;text-align:left;cursor:pointer;font-family:'Raleway',sans-serif;font-size:13px;color:#C0D0E0;line-height:1.45;position:relative;overflow:hidden;transition:all .2s ease;width:100%}
+.opt::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--g);transform:scaleY(0);transition:transform .2s}
+.opt:hover{border-color:rgba(74,229,74,.4);background:rgba(74,229,74,.06);color:var(--w);transform:translateX(3px)}
+.opt:hover::before,.opt.sel::before{transform:scaleY(1)}
+.opt.sel{border-color:var(--g);background:rgba(74,229,74,.1);color:var(--w)}
+.feedback{display:none;margin-top:16px;background:rgba(200,168,75,.07);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:14px;font-size:12.5px;line-height:1.65;color:#D8CFA8}
+.feedback.show{display:block}
+.next-btn{background:transparent;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:11px 20px;color:var(--mu);font-family:'Raleway',sans-serif;font-size:13px;cursor:pointer;transition:all .2s;margin-top:16px;width:100%}
+.next-btn:hover{border-color:var(--g);color:var(--g)}
+.r-card{background:rgba(5,10,26,.94);border:1px solid rgba(200,168,75,.35);border-radius:12px;padding:36px 24px;text-align:center;backdrop-filter:blur(12px);animation:fi .7s ease}
+.r-ico{font-size:44px;margin-bottom:14px}
+.r-lbl{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:4px;color:var(--gold);margin-bottom:10px;text-transform:uppercase}
+.r-title{font-family:'Orbitron',monospace;font-size:clamp(14px,3.5vw,20px);font-weight:900;line-height:1.25;margin-bottom:18px;color:var(--w);white-space:pre-line}
+.r-pct{font-family:'Orbitron',monospace;font-size:clamp(38px,8vw,58px);font-weight:900;color:var(--g);text-shadow:0 0 28px rgba(74,229,74,.6);line-height:1;margin-bottom:6px}
+.r-pct-lbl{font-size:10px;color:var(--mu);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px}
+.r-desc{font-size:13.5px;line-height:1.75;color:#C0D0E0;font-weight:300;max-width:500px;margin:0 auto 24px;text-align:left}
+.ab-wrap{background:rgba(255,255,255,.06);border-radius:6px;height:7px;margin:14px 0 5px;overflow:hidden}
+.ab{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--g),var(--gold));box-shadow:0 0 10px rgba(74,229,74,.5);transition:width 1.2s ease}
+.ab-lbls{display:flex;justify-content:space-between;font-size:8px;color:var(--mu);letter-spacing:1px;margin-bottom:28px}
+.aya-q{background:rgba(74,229,74,.06);border-left:3px solid var(--g);border-radius:0 8px 8px 0;padding:16px 18px;margin:20px 0;text-align:left}
+.aya-q-lbl{font-family:'Orbitron',monospace;font-size:7px;letter-spacing:3px;color:var(--g);margin-bottom:7px;text-transform:uppercase}
+.aya-q p{font-style:italic;font-size:13.5px;line-height:1.7;color:#C8D8C8}
+.aya-q cite{display:block;font-size:10px;color:var(--mu);margin-top:7px;font-style:normal;letter-spacing:1px}
+.libro-box{background:rgba(200,168,75,.06);border:1px solid rgba(200,168,75,.25);border-radius:10px;padding:20px;margin:20px 0;text-align:left}
+.libro-lbl{font-family:'Orbitron',monospace;font-size:7px;letter-spacing:3px;color:var(--gold);margin-bottom:8px;text-transform:uppercase}
+.libro-txt{font-size:13px;line-height:1.7;color:#C8C0A0;font-weight:300;margin-bottom:14px}
+.cta-am{display:block;border:1px solid rgba(200,168,75,.5);color:var(--gold);font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-align:center;padding:14px 20px;border-radius:7px;text-decoration:none;cursor:pointer;transition:all .25s;background:rgba(200,168,75,.08)}
+.cta-am:hover{background:rgba(200,168,75,.18);border-color:var(--gold);color:#FFD700}
+.social-links{display:flex;flex-direction:column;gap:8px;margin:20px 0}
+.social-btn{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:8px;text-decoration:none;font-family:'Raleway',sans-serif;font-size:13px;font-weight:600;transition:all .2s;border:1px solid transparent;cursor:pointer}
+.social-tiktok{background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.15);color:var(--w)}
+.social-youtube{background:rgba(255,0,0,.1);border-color:rgba(255,0,0,.3);color:#FF6B6B}
+.social-instagram{background:rgba(200,100,200,.1);border-color:rgba(200,100,200,.3);color:#E0A0E0}
+.social-ico{font-size:18px;width:24px;text-align:center;flex-shrink:0}
+.share-box{background:rgba(74,229,74,.05);border:1px solid rgba(74,229,74,.15);border-radius:10px;padding:20px;margin-top:20px;text-align:center}
+.share-lbl{font-family:'Orbitron',monospace;font-size:7px;letter-spacing:3px;color:var(--g);margin-bottom:8px;text-transform:uppercase}
+.share-preview{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:14px;margin-bottom:14px;text-align:left;font-size:11.5px;line-height:1.7;color:#9AB8A0;white-space:pre-line;font-family:'Raleway',sans-serif;word-break:break-word}
+.share-btn{background:var(--g);color:#050A1A;border:none;border-radius:7px;padding:13px 24px;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;width:100%;display:block}
+.restart-btn{background:transparent;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:10px 24px;color:var(--mu);font-family:'Raleway',sans-serif;font-size:12px;cursor:pointer;transition:all .2s;margin-top:16px;display:inline-block}
+.restart-btn:hover{border-color:var(--g);color:var(--g)}
+.start-btn{display:block;background:var(--g);color:#050A1A;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-align:center;padding:15px 24px;border-radius:8px;border:none;cursor:pointer;transition:all .25s;box-shadow:0 0 20px rgba(74,229,74,.3);width:100%}
+.start-btn:hover{background:var(--g2);box-shadow:0 0 30px rgba(74,229,74,.5);transform:translateY(-2px)}
+.hidden{display:none!important}
+.footer{text-align:center;margin-top:56px;padding-top:20px;border-top:1px solid rgba(255,255,255,.06)}
+.footer p{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:3px;color:rgba(200,168,75,.35)}
+@media(max-width:480px){.wrap{padding:20px 14px 60px}.card,.r-card{padding:20px 16px}.hud{padding:14px}}
+</style>
+</head>
+<body>
+<div id="pts"></div>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="b-tag">Juego interactivo &middot; Divergencia &middot; El Código de Aya</div>
+    <h1 class="b-title">&iquest;Qué tan <span>divergente eres?</span></h1>
+    <p class="b-sub">Un juego para medir tu capacidad de salir del patrón, explorar rutas nuevas y volverte impredecible para los sistemas.</p>
+    <div class="b-line"></div>
+  </div>
+
+  <div class="intro">
+    <div class="i-lbl">// Misión</div>
+    <p>Los sistemas aprenden buscando patrones. Observan, comparan, predicen. Cuantos más datos obtienen, más precisas se vuelven sus respuestas.</p>
+    <p>Pero hay algo que sigue escapando a cualquier modelo: <strong>la curiosidad</strong>. Este juego mide tu capacidad de cambiar de ruta, explorar, equivocarte y abrir caminos que nadie había considerado.</p>
+  </div>
+
+  <div class="hud">
+    <div class="hud-title">Estado del perfil</div>
+    <div class="stat">
+      <div class="stat-row"><span class="stat-name">Curiosidad</span><span class="stat-val" id="curVal">56%</span></div>
+      <div class="track"><div class="fill" id="curFill" style="width:56%"></div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-row"><span class="stat-name">Ruptura de patrón</span><span class="stat-val" id="rupVal">42%</span></div>
+      <div class="track"><div class="fill" id="rupFill" style="width:42%"></div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-row"><span class="stat-name">Predictibilidad del sistema</span><span class="stat-val" id="preVal">48%</span></div>
+      <div class="track"><div class="fill" id="preFill" style="width:48%"></div></div>
+    </div>
+  </div>
+
+  <div class="pb"><div class="pf" id="pf" style="width:0%"></div></div>
+  <div class="pt-txt" id="pt">FASE 0 / 6</div>
+
+  <div id="startScreen">
+    <div class="card" style="text-align:center;padding:44px 24px">
+      <div style="font-size:42px;margin-bottom:18px">&#129300;</div>
+      <div class="q-num">PROTOCOLO DE DIVERGENCIA &middot; MODO SOFÍA</div>
+      <div class="q-txt" style="text-align:center">6 decisiones.<br>Un patrón a romper.</div>
+      <p style="font-size:12px;color:var(--mu);margin-bottom:26px">No se trata de ser perfecto. Se trata de no quedarte atrapado en la ruta más previsible.</p>
+      <button class="start-btn" id="startBtn">&#8594; INICIAR JUEGO</button>
+    </div>
+  </div>
+
+  <div id="qScreen" class="hidden">
+    <div class="card" id="qCard">
+      <div class="q-num" id="qNum"></div>
+      <div class="scene" id="sceneTxt"></div>
+      <div class="q-txt" id="qTxt"></div>
+      <div class="opts" id="opts"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <button class="next-btn hidden" id="nextBtn">Continuar &#8594;</button>
+  </div>
+
+  <div id="rScreen" class="hidden">
+    <div class="r-card">
+      <div class="r-ico" id="rIco"></div>
+      <div class="r-lbl">// Diagnóstico completado</div>
+      <div class="r-title" id="rTitle"></div>
+      <div class="r-pct" id="rPct"></div>
+      <div class="r-pct-lbl">índice de divergencia</div>
+      <div class="ab-wrap"><div class="ab" id="ab" style="width:0%"></div></div>
+      <div class="ab-lbls"><span>RUTA PREVISIBLE</span><span>NODO IMPREDECIBLE</span></div>
+      <p class="r-desc" id="rDesc"></p>
+
+      <div class="aya-q">
+        <div class="aya-q-lbl">// Inspirado en El Código de Aya &middot; Convergencia</div>
+        <p id="aQ"></p>
+        <cite id="aC"></cite>
+      </div>
+
+      <div class="social-links">
+        <a href="https://www.tiktok.com/@elcodigodeaya" target="_blank" rel="noopener" class="social-btn social-tiktok">
+          <span class="social-ico">&#127911;</span>TikTok @elcodigodeaya
+        </a>
+        <a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener" class="social-btn social-youtube">
+          <span class="social-ico">&#9654;</span>YouTube @elcodigodeaya_BS
+        </a>
+        <a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener" class="social-btn social-instagram">
+          <span class="social-ico">&#128247;</span>Instagram @elcodigodeaya
+        </a>
+      </div>
+
+      <div class="libro-box">
+        <div class="libro-lbl">// El Código de Aya &middot; Blanca Suárez Álvarez</div>
+        <p class="libro-txt" id="libroTxt"></p>
+        <a href="https://amzn.eu/d/09SzyP6j" target="_blank" rel="noopener" class="cta-am">&#128214; Ver El Código de Aya en Amazon</a>
+      </div>
+
+      <div class="share-box">
+        <div class="share-lbl">// Comparte tu resultado</div>
+        <div class="share-preview" id="sharePreview"></div>
+        <button class="share-btn" id="shareBtn">&#8594; COMPARTIR MI RESULTADO</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:16px">
+      <button class="restart-btn" id="restartBtn">&#8635; Repetir el juego</button>
+    </div>
+  </div>
+
+  <div class="footer"><p>EL CÓDIGO DE AYA &middot; &copy; 2025 BLANCA SUÁREZ ÁLVAREZ</p></div>
+</div>
+
+<script>
+(function(){
+
+  var phases = [
+    {
+      n:"FASE 1 · La ruta sugerida",
+      scene:"Un sistema te ofrece la opción más rápida, más eficiente y más usada por todos. Funciona. Es correcta. Es segura.",
+      q:"¿Qué haces?",
+      o:[
+        {t:"La acepto sin más. Si funciona, no necesito desviarme.",cur:-6,rup:-4,pre:12,fb:"Priorizas eficiencia, pero refuerzas un perfil fácil de anticipar."},
+        {t:"La uso, pero antes exploro si existe una alternativa inesperada.",cur:14,rup:10,pre:-8,fb:"Buena decisión. No rechazas la utilidad, pero tampoco entregas tu recorrido al automatismo."},
+        {t:"La evito solo por llevar la contraria.",cur:4,rup:6,pre:-2,fb:"Rompes el patrón, pero no toda divergencia valiosa nace de la oposición automática."}
+      ]
+    },
+    {
+      n:"FASE 2 · Error o aprendizaje",
+      scene:"Intentas una vía nueva y falla. Podrías volver al camino correcto de inmediato o quedarte un poco más para entender qué apareció ahí.",
+      q:"¿Cómo respondes al error?",
+      o:[
+        {t:"Vuelvo enseguida a la opción segura. No merece la pena perder tiempo.",cur:-8,rup:-6,pre:10,fb:"El error te cierra. Aprendes poco, pero te vuelves más legible para el sistema."},
+        {t:"Observo el fallo, extraigo algo útil y pruebo otra variante.",cur:16,rup:14,pre:-10,fb:"Exacto. Divergir no es acertar siempre: es abrir conocimiento donde otros solo ven un tropiezo."},
+        {t:"Insisto sin cambiar nada, aunque siga fallando.",cur:0,rup:2,pre:4,fb:"Persistir no siempre es divergir. Si repites la misma acción, también puedes quedar atrapado en otro patrón."}
+      ]
+    },
+    {
+      n:"FASE 3 · La pregunta inesperada",
+      scene:"En una conversación, todos buscan la respuesta correcta. Tú notas una grieta: quizá la pregunta importante ni siquiera es esa.",
+      q:"¿Qué haces?",
+      o:[
+        {t:"Sigo la conversación como va. No quiero romper el flujo.",cur:-4,rup:-8,pre:10,fb:"Te adaptas bien, pero tu ruta sigue siendo fácilmente modelable."},
+        {t:"Planteo una pregunta distinta que puede abrir otra dirección.",cur:14,rup:16,pre:-12,fb:"Muy bien. La divergencia suele empezar con una pregunta que nadie había formulado."},
+        {t:"Cambio de tema por intuición, aunque no sepa adónde lleva.",cur:8,rup:10,pre:-4,fb:"Hay impulso explorador, aunque aún falta convertirlo en una dirección más consciente."}
+      ]
+    },
+    {
+      n:"FASE 4 · El mapa conocido",
+      scene:"Cuantos más datos entrega la gente, más preciso se vuelve el modelo. Tus hábitos, horarios y elecciones empiezan a encajar demasiado bien en una predicción.",
+      q:"¿Qué haces con esa sensación?",
+      o:[
+        {t:"No me importa. Si me facilita la vida, cedo el patrón.",cur:-6,rup:-4,pre:14,fb:"La comodidad tiene un precio: cuanto más estable es tu patrón, más fácil es anticiparte."},
+        {t:"Introduzco pequeños cambios reales para no vivir en piloto automático.",cur:12,rup:14,pre:-10,fb:"Buena estrategia. Cambiar no por paranoia, sino por consciencia, aumenta tu margen de libertad."},
+        {t:"Cambio todo de golpe sin criterio.",cur:4,rup:8,pre:-2,fb:"Hay ruptura, pero sin dirección puede convertirse en ruido en lugar de divergencia real."}
+      ]
+    },
+    {
+      n:"FASE 5 · Curiosidad",
+      scene:"Tienes poco tiempo. Podrías dedicarlo a optimizar, producir y terminar antes… o explorar algo que no garantiza resultado inmediato.",
+      q:"¿Qué eliges?",
+      o:[
+        {t:"Optimizar. La curiosidad puede esperar.",cur:-10,rup:-4,pre:8,fb:"Ganas eficiencia, pero pierdes una parte del espacio donde nacen los caminos nuevos."},
+        {t:"Reservo un espacio para explorar sin saber exactamente a dónde me llevará.",cur:18,rup:12,pre:-10,fb:"Exacto. La curiosidad no siempre da respuestas rápidas, pero abre rutas que ningún modelo anticipa del todo."},
+        {t:"Improviso al azar solo por no hacer lo previsto.",cur:6,rup:6,pre:-2,fb:"Hay desviación, pero la divergencia profunda suele implicar exploración, no solo impulsividad."}
+      ]
+    },
+    {
+      n:"FASE 6 · Cambio de identidad",
+      scene:"Llega el momento clave. Podrías seguir siendo la versión de ti que ya conocen los sistemas… o permitirte cambiar de dirección.",
+      q:"¿Cuál es tu decisión final?",
+      o:[
+        {t:"Me quedo en la versión de mí que ya funciona.",cur:-8,rup:-8,pre:14,fb:"La estabilidad protege, pero también te vuelve más predecible."},
+        {t:"Cambio de rumbo si lo necesito, aunque eso me obligue a desaprender.",cur:20,rup:18,pre:-16,fb:"Has activado la divergencia real: cambiar no por capricho, sino por apertura consciente a otra posibilidad."},
+        {t:"Cambio solo si tengo garantías de éxito.",cur:4,rup:2,pre:4,fb:"Hay intención de movimiento, pero todavía demasiado condicionada por la seguridad del resultado."}
+      ]
+    }
+  ];
+
+  var results = [
+    {
+      min:0,max:49,
+      ico:"&#9889;",
+      title:"PERFIL\nCONVERGENTE",
+      pct:"31%",
+      ab:31,
+      desc:"Tu tendencia natural es buscar estabilidad, eficiencia y rutas conocidas. Eso no es un defecto, pero sí te vuelve más legible para cualquier sistema que aprenda observando patrones. Cuando la curiosidad se reduce y el error se evita demasiado pronto, el margen de sorpresa disminuye.",
+      aq:"Lo más fácil de predecir no es la rutina. Es una identidad que ya dejó de moverse.",
+      ac:"Inspirado en El Código de Aya · Convergencia",
+      libro:"En el universo de Aya, los sistemas se vuelven cada vez más precisos porque aprenden comparando trayectorias. Tu resultado indica que tiendes a permanecer dentro del mapa esperado."
+    },
+    {
+      min:50,max:69,
+      ico:"&#127760;",
+      title:"DESVÍO\nINCIPIENTE",
+      pct:"57%",
+      ab:57,
+      desc:"Ya existe en ti una pulsión exploradora. No siempre sales del patrón, pero empiezas a cuestionarlo. A veces eliges lo eficiente y otras veces te permites abrir una ruta distinta. Estás en el umbral entre adaptarte al modelo y empezar a desbordarlo.",
+      aq:"Divergir no siempre empieza con una revolución. A veces empieza con una pregunta nueva.",
+      ac:"Inspirado en El Código de Aya · Convergencia",
+      libro:"Como Sofía, comienzas a moverte fuera de la respuesta inmediata. Tu reto ahora es sostener esa curiosidad con más confianza y menos miedo al error."
+    },
+    {
+      min:70,max:86,
+      ico:"&#128301;",
+      title:"NODO\nDIVERGENTE",
+      pct:"82%",
+      ab:82,
+      desc:"Tienes una capacidad fuerte de explorar, equivocarte, corregir y abrir alternativas. No buscas solo la respuesta correcta: buscas lo que no había sido probado. Eso reduce tu predictibilidad y aumenta tu libertad de movimiento mental.",
+      aq:"Los sistemas aprenden convergiendo. Tú aprendes abriendo caminos.",
+      ac:"Inspirado en El Código de Aya · Convergencia",
+      libro:"Este resultado se alinea con la lógica de Sofía: no gana por ser más lineal, sino por atreverse a salir del patrón cuando todos los demás ya están dentro de él."
+    },
+    {
+      min:87,max:100,
+      ico:"&#128142;",
+      title:"SOFÍA\nINTERIOR",
+      pct:"98%",
+      ab:98,
+      desc:"Tu capacidad de divergencia es muy alta. La curiosidad pesa más que la obediencia automática al patrón. Puedes cambiar de ruta, cuestionar la pregunta, desaprender, volver atrás y seguir explorando. Justamente por eso eres difícil de anticipar: no repites el mapa, lo reescribes.",
+      aq:"Mientras los sistemas convergen, hay algo que sigue escapando a cualquier modelo: la capacidad humana de cambiar.",
+      ac:"Inspirado en El Código de Aya · Convergencia",
+      libro:"Tu resultado encarna el núcleo del short: Sofía diverge porque no busca solo eficacia, sino apertura. Esa es la grieta por la que ningún sistema termina de capturar del todo lo humano."
+    }
+  ];
+
+  var cur=0, selected=null;
+  var curiosity=56, rupture=42, predictability=48;
+
+  var startScreen=document.getElementById("startScreen");
+  var qScreen=document.getElementById("qScreen");
+  var rScreen=document.getElementById("rScreen");
+  var qCard=document.getElementById("qCard");
+  var qNum=document.getElementById("qNum");
+  var sceneTxt=document.getElementById("sceneTxt");
+  var qTxt=document.getElementById("qTxt");
+  var opts=document.getElementById("opts");
+  var feedback=document.getElementById("feedback");
+  var nextBtn=document.getElementById("nextBtn");
+  var pf=document.getElementById("pf");
+  var pt=document.getElementById("pt");
+
+  function clamp(n){return Math.max(0,Math.min(100,n));}
+
+  function updateHud(){
+    curiosity=clamp(curiosity); rupture=clamp(rupture); predictability=clamp(predictability);
+    document.getElementById("curVal").textContent=curiosity+"%";
+    document.getElementById("rupVal").textContent=rupture+"%";
+    document.getElementById("preVal").textContent=predictability+"%";
+    document.getElementById("curFill").style.width=curiosity+"%";
+    document.getElementById("rupFill").style.width=rupture+"%";
+    document.getElementById("preFill").style.width=predictability+"%";
+  }
+
+  (function(){
+    var c=["#4AE54A","#C8A84B","#00AAFF"];
+    for(var i=0;i<24;i++){
+      var d=document.createElement("div");
+      d.className="pt";
+      var s=Math.random()*4+2;
+      d.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(Math.random()*100)+"%;background:"+c[i%c.length]+";animation-duration:"+(Math.random()*12+8)+"s;animation-delay:"+(-Math.random()*12)+"s;opacity:0";
+      document.getElementById("pts").appendChild(d);
+    }
+  })();
+
+  document.getElementById("startBtn").addEventListener("click",function(){
+    startScreen.classList.add("hidden");
+    qScreen.classList.remove("hidden");
+    render();
+  });
+
+  function render(){
+    selected=null;
+    feedback.classList.remove("show");
+    feedback.textContent="";
+    nextBtn.classList.add("hidden");
+
+    var p=phases[cur];
+    qNum.textContent=p.n;
+    sceneTxt.textContent=p.scene;
+    qTxt.textContent=p.q;
+    opts.innerHTML="";
+
+    p.o.forEach(function(op){
+      var b=document.createElement("button");
+      b.className="opt";
+      b.textContent=op.t;
+      b.addEventListener("click",function(){
+        if(selected!==null)return;
+        selected=op;
+        document.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel");});
+        b.classList.add("sel");
+        curiosity+=op.cur;
+        rupture+=op.rup;
+        predictability+=op.pre;
+        updateHud();
+        feedback.textContent=op.fb;
+        feedback.classList.add("show");
+        nextBtn.classList.remove("hidden");
+      });
+      opts.appendChild(b);
+    });
+
+    var pct=Math.round((cur/phases.length)*100);
+    pf.style.width=pct+"%";
+    pt.textContent="FASE "+(cur+1)+" / "+phases.length;
+    qCard.style.animation="none";
+    qCard.offsetHeight;
+    qCard.style.animation="fi .5s ease";
+  }
+
+  nextBtn.addEventListener("click",function(){
+    cur++;
+    if(cur<phases.length){
+      render();
+    }else{
+      showResult();
+    }
+  });
+
+  function finalScore(){
+    return clamp(Math.round((curiosity*0.45)+(rupture*0.40)+((100-predictability)*0.15)));
+  }
+
+  function showResult(){
+    pf.style.width="100%";
+    pt.textContent="JUEGO COMPLETADO";
+    qScreen.classList.add("hidden");
+    rScreen.classList.remove("hidden");
+
+    var s=finalScore();
+    var r=results.find(function(x){return s>=x.min && s<=x.max;}) || results[0];
+
+    document.getElementById("rIco").innerHTML=r.ico;
+    document.getElementById("rTitle").textContent=r.title;
+    document.getElementById("rPct").textContent=r.pct;
+    document.getElementById("rDesc").textContent=r.desc;
+    document.getElementById("aQ").textContent=r.aq;
+    document.getElementById("aC").textContent=r.ac;
+    document.getElementById("libroTxt").textContent=r.libro;
+
+    setTimeout(function(){
+      document.getElementById("ab").style.width=r.ab+"%";
+    },400);
+
+    var shareText="Mi resultado en ¿Qué tan divergente eres?: "+r.pct+"\\n"+r.title.replace("\\n"," ")+"\\n\\n"+r.aq+"\\n\\nHaz el juego → @elcodigodeaya";
+    document.getElementById("sharePreview").textContent=shareText;
+
+    document.getElementById("shareBtn").onclick=function(){
+      if(navigator.share){
+        navigator.share({title:"¿Qué tan divergente eres?",text:shareText,url:window.location.href}).catch(function(){});
+      }else{
+        navigator.clipboard.writeText(shareText+" "+window.location.href).then(function(){
+          document.getElementById("shareBtn").textContent="✓ COPIADO AL PORTAPAPELES";
+          setTimeout(function(){document.getElementById("shareBtn").textContent="→ COMPARTIR MI RESULTADO";},2500);
+        }).catch(function(){});
+      }
+    };
+  }
+
+  document.getElementById("restartBtn").addEventListener("click",function(){
+    cur=0; selected=null; curiosity=56; rupture=42; predictability=48;
+    updateHud();
+    document.getElementById("ab").style.width="0%";
+    rScreen.classList.add("hidden");
+    qScreen.classList.remove("hidden");
+    render();
+  });
+
+  updateHud();
+
+})();
+</script>
+</body>
+</html>
