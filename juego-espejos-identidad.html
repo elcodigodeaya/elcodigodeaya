@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Qué espejo te está definiendo? — El Código de Aya</title>
+<meta name="description" content="Juego interactivo sobre identidad, mirada ajena y la versión de ti que aparece según el reflejo que eliges consultar. Inspirado en el universo de El Código de Aya: Convergencia.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#4AE54A;
+  --g2:#B8FF00;
+  --b:#00AAFF;
+  --gold:#C8A84B;
+  --dk:#050A1A;
+  --w:#F0EEE8;
+  --mu:#8A9BB0;
+  --vio:#9A7BFF;
+  --pink:#FF8FD8;
+  --red:#FF5A70;
+}
+html,body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#050A1A 0%,#0A1428 100%);
+  color:var(--w);
+  font-family:'Raleway',sans-serif;
+  overflow-x:hidden
+}
+#pts{
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  overflow:hidden
+}
+.pt{
+  position:absolute;
+  border-radius:50%;
+  opacity:0;
+  animation:fall linear infinite
+}
+@keyframes fall{
+  0%{opacity:0;transform:translateY(-10px)}
+  10%{opacity:1}
+  90%{opacity:.3}
+  100%{opacity:0;transform:translateY(100vh)}
+}
+.wrap{
+  position:relative;
+  z-index:2;
+  max-width:700px;
+  margin:0 auto;
+  padding:36px 20px 80px
+}
+.brand{
+  text-align:center;
+  margin-bottom:34px
+}
+.b-tag{
+  font-family:'Orbitron',monospace;
+  font-size:8px;
+  letter-spacing:4px;
+  color:var(--gold);
+  text-transform:uppercase;
+  margin-bottom:14px;
+  opacity:.85
+}
+.b-title{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(18px,4.8vw,28px);
+  font-weight:900;
+  line-height:1.15;
+  margin-bottom:8px;
+  text-shadow:0 0 40px rgba(74,229,74,.35)
+}
+.b-title span{color:var(--g)}
+.b-sub{
+  font-size:13px;
+  color:var(--mu);
+  font-weight:300
+}
+.b-line{
+  width:60px;
+  height:2px;
+  background:linear-gradient(90deg,var(--g),var(--gold));
+  margin:18px auto 0;
+  box-shadow:0 0 12px rgba(74,229,74,.45)
+}
+.intro{
+  background:rgba(0,170,255,.06);
+  border:1px solid rgba(0,170,255,.2);
+  border-radius:8px;
+  padding:22px;
+  margin-bottom:24px;
+  position:relative;
+  overflow:hidden
+}
+.intro::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  width:3px;
+  height:100%;
+  background:var(--b);
+  box-shadow:0 0 10px var(--b)
+}
+.i-lbl{
+  font-family:'Orbitron',monospace;
+  font-size:8px;
+  letter-spacing:3px;
+  color:var(--b);
+  margin-bottom:8px
+}
+.intro p{
+  font-size:13.5px;
+  line-height:1.75;
+  color:#C8D8E8;
+  font-weight:300;
+  margin-bottom:8px
+}
+.intro p:last-child{margin-bottom:0}
+.intro strong{color:var(--w);font-weight:600}
+.hud{
+  background:rgba(5,10,26,.88);
+  border:1px solid rgba(74,229,74,.18);
+  border-radius:12px;
+  padding:16px;
+  margin-bottom:22px;
+  backdrop-filter:blur(10px)
+}
+.hud-title{
+  font-family:'Orbitron',monospace;
+  font-size:8px;
+  letter-spacing:3px;
+  color:var(--gold);
+  margin-bottom:12px;
+  text-transform:uppercase
+}
+.stat{margin-bottom:10px}
+.stat:last-child{margin-bottom:0}
+.stat-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:5px
+}
+.stat-name{
+  font-family:'Orbitron',monospace;
+  font-size:8px;
+  letter-spacing:2px;
+  color:#C8D8E8;
+  text-transform:uppercase
+}
+.stat-val{
+  font-family:'Orbitron',monospace;
+  font-size:8px;
+  color:var(--mu)
+}
+.track{
+  height:7px;
+  background:rgba(255,255,255,.06);
+  border-radius:10px;
+  overflow:hidden
+}
+.fill{
+  height:100%;
+  border-radius:10px;
+  transition:width .45s ease;
+  box-shadow:0 0 10px rgba(74,229,74,.4)
+}
+#autoFill{background:linear-gradient(90deg,var(--g),var(--gold))}
+#extFill{background:linear-gradient(90deg,var(--b),var(--vio))}
+#maskFill{background:linear-gradient(90deg,var(--pink),var(--red))}
+.pb{
+  background:rgba(255,255,255,.06);
+  border-radius:4px;
+  height:4px;
+  margin-bottom:8px;
+  overflow:hidden
+}
+.pf{
+  height:100%;
+  background:linear-gradient(90deg,var(--g),var(--gold));
+  border-radius:4px;
+  transition:width .6s ease;
+  box-shadow:0 0 10px rgba(74,229,74,.5)
+}
+.pt-txt{
+  font-family:'Orbitron',monospace;
+  font-size:8px;
+  color:var(--mu);
+  letter-spacing:2px;
+  text-align:right;
+  margin-bottom:22px
+}
+.card{
+  background:rgba(5,10,26,.9);
+  border:1px solid rgba(74,229,74,.2);
+  border-radius:12px;
+  padding:28px;
+  margin-bottom:18px;
+  backdrop-filter:blur(10px);
+  animation:fi .5s ease
+}
+@keyframes fi{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.q-num{
+  font-family:'Orbitron',monospace;
+  font-size:8px;
+  letter-spacing:3px;
+  color:var(--g);
+  margin-bottom:12px;
+  text-transform:uppercase
+}
+.scene{
+  background:rgba(0,170,255,.05);
+  border:1px solid rgba(0,170,255,.14);
+  border-radius:8px;
+  padding:14px;
+  margin-bottom:18px;
+  font-size:12.5px;
+  line-height:1.7;
+  color:#BFD4E8
+}
+.q-txt{
+  font-size:clamp(14px,3vw,18px);
+  font-weight:600;
+  line-height:1.45;
+  color:var(--w);
+  margin-bottom:20px
+}
+.opts{
+  display:flex;
+  flex-direction:column;
+  gap:9px
+}
+.opt{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:8px;
+  padding:13px 16px;
+  text-align:left;
+  cursor:pointer;
+  font-family:'Raleway',sans-serif;
+  font-size:13px;
+  color:#C0D0E0;
+  line-height:1.45;
+  position:relative;
+  overflow:hidden;
+  transition:all .2s ease;
+  width:100%
+}
+.opt::before{
+  content:'';
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:3px;
+  background:var(--g);
+  transform:scaleY(0);
+  transition:transform .2s
+}
+.opt:hover{
+  border-color:rgba(74,229,74,.4);
+  background:rgba(74,229,74,.06);
+  color:var(--w);
+  transform:translateX(3px)
+}
+.opt:hover::before,.opt.sel::before{transform:scaleY(1)}
+.opt.sel{
+  border-color:var(--g);
+  background:rgba(74,229,74,.1);
+  color:var(--w)
+}
+.feedback{
+  display:none;
+  margin-top:16px;
+  background:rgba(200,168,75,.07);
+  border-left:3px solid var(--gold);
+  border-radius:0 8px 8px 0;
+  padding:14px;
+  font-size:12.5px;
+  line-height:1.65;
+  color:#D8CFA8
+}
+.feedback.show{display:block}
+.next-btn{
+  background:transparent;
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:6px;
+  padding:11px 20px;
+  color:var(--mu);
+  font-family:'Raleway',sans-serif;
+  font-size:13px;
+  cursor:pointer;
+  transition:all .2s;
+  margin-top:16px;
+  width:100%
+}
+.next-btn:hover{
+  border-color:var(--g);
+  color:var(--g)
+}
+.r-card{
+  background:rgba(5,10,26,.94);
+  border:1px solid rgba(200,168,75,.35);
+  border-radius:12px;
+  padding:36px 24px;
+  text-align:center;
+  backdrop-filter:blur(12px);
+  animation:fi .7s ease
+}
+.r-ico{
+  font-size:44px;
+  margin-bottom:14px
+}
+.r-lbl{
+  font-family:'Orbitron',monospace;
+  font-size:8px;
+  letter-spacing:4px;
+  color:var(--gold);
+  margin-bottom:10px;
+  text-transform:uppercase
+}
+.r-title{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(14px,3.5vw,20px);
+  font-weight:900;
+  line-height:1.25;
+  margin-bottom:18px;
+  color:var(--w);
+  white-space:pre-line
+}
+.r-pct{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(38px,8vw,58px);
+  font-weight:900;
+  color:var(--g);
+  text-shadow:0 0 28px rgba(74,229,74,.6);
+  line-height:1;
+  margin-bottom:6px
+}
+.r-pct-lbl{
+  font-size:10px;
+  color:var(--mu);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-bottom:24px
+}
+.r-desc{
+  font-size:13.5px;
+  line-height:1.75;
+  color:#C0D0E0;
+  font-weight:300;
+  max-width:520px;
+  margin:0 auto 24px;
+  text-align:left
+}
+.ab-wrap{
+  background:rgba(255,255,255,.06);
+  border-radius:6px;
+  height:7px;
+  margin:14px 0 5px;
+  overflow:hidden
+}
+.ab{
+  height:100%;
+  border-radius:6px;
+  background:linear-gradient(90deg,var(--g),var(--gold));
+  box-shadow:0 0 10px rgba(74,229,74,.5);
+  transition:width 1.2s ease
+}
+.ab-lbls{
+  display:flex;
+  justify-content:space-between;
+  font-size:8px;
+  color:var(--mu);
+  letter-spacing:1px;
+  margin-bottom:28px
+}
+.aya-q{
+  background:rgba(74,229,74,.06);
+  border-left:3px solid var(--g);
+  border-radius:0 8px 8px 0;
+  padding:16px 18px;
+  margin:20px 0;
+  text-align:left
+}
+.aya-q-lbl{
+  font-family:'Orbitron',monospace;
+  font-size:7px;
+  letter-spacing:3px;
+  color:var(--g);
+  margin-bottom:7px;
+  text-transform:uppercase
+}
+.aya-q p{
+  font-style:italic;
+  font-size:13.5px;
+  line-height:1.7;
+  color:#C8D8C8
+}
+.aya-q cite{
+  display:block;
+  font-size:10px;
+  color:var(--mu);
+  margin-top:7px;
+  font-style:normal;
+  letter-spacing:1px
+}
+.libro-box{
+  background:rgba(200,168,75,.06);
+  border:1px solid rgba(200,168,75,.25);
+  border-radius:10px;
+  padding:20px;
+  margin:20px 0;
+  text-align:left
+}
+.libro-lbl{
+  font-family:'Orbitron',monospace;
+  font-size:7px;
+  letter-spacing:3px;
+  color:var(--gold);
+  margin-bottom:8px;
+  text-transform:uppercase
+}
+.libro-txt{
+  font-size:13px;
+  line-height:1.7;
+  color:#C8C0A0;
+  font-weight:300;
+  margin-bottom:14px
+}
+.cta-am{
+  display:block;
+  border:1px solid rgba(200,168,75,.5);
+  color:var(--gold);
+  font-family:'Orbitron',monospace;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  text-align:center;
+  padding:14px 20px;
+  border-radius:7px;
+  text-decoration:none;
+  cursor:pointer;
+  transition:all .25s;
+  background:rgba(200,168,75,.08)
+}
+.cta-am:hover{
+  background:rgba(200,168,75,.18);
+  border-color:var(--gold);
+  color:#FFD700
+}
+.social-links{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin:20px 0
+}
+.social-btn{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 16px;
+  border-radius:8px;
+  text-decoration:none;
+  font-family:'Raleway',sans-serif;
+  font-size:13px;
+  font-weight:600;
+  transition:all .2s;
+  border:1px solid transparent;
+  cursor:pointer
+}
+.social-tiktok{
+  background:rgba(0,0,0,.4);
+  border-color:rgba(255,255,255,.15);
+  color:var(--w)
+}
+.social-youtube{
+  background:rgba(255,0,0,.1);
+  border-color:rgba(255,0,0,.3);
+  color:#FF6B6B
+}
+.social-instagram{
+  background:rgba(200,100,200,.1);
+  border-color:rgba(200,100,200,.3);
+  color:#E0A0E0
+}
+.social-ico{
+  font-size:18px;
+  width:24px;
+  text-align:center;
+  flex-shrink:0
+}
+.share-box{
+  background:rgba(74,229,74,.05);
+  border:1px solid rgba(74,229,74,.15);
+  border-radius:10px;
+  padding:20px;
+  margin-top:20px;
+  text-align:center
+}
+.share-lbl{
+  font-family:'Orbitron',monospace;
+  font-size:7px;
+  letter-spacing:3px;
+  color:var(--g);
+  margin-bottom:8px;
+  text-transform:uppercase
+}
+.share-preview{
+  background:rgba(0,0,0,.4);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:8px;
+  padding:14px;
+  margin-bottom:14px;
+  text-align:left;
+  font-size:11.5px;
+  line-height:1.7;
+  color:#9AB8A0;
+  white-space:pre-line;
+  font-family:'Raleway',sans-serif;
+  word-break:break-word
+}
+.share-btn{
+  background:var(--g);
+  color:#050A1A;
+  border:none;
+  border-radius:7px;
+  padding:13px 24px;
+  font-family:'Orbitron',monospace;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:2px;
+  cursor:pointer;
+  transition:all .2s;
+  width:100%;
+  display:block
+}
+.restart-btn{
+  background:transparent;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:6px;
+  padding:10px 24px;
+  color:var(--mu);
+  font-family:'Raleway',sans-serif;
+  font-size:12px;
+  cursor:pointer;
+  transition:all .2s;
+  margin-top:16px;
+  display:inline-block
+}
+.restart-btn:hover{
+  border-color:var(--g);
+  color:var(--g)
+}
+.start-btn{
+  display:block;
+  background:var(--g);
+  color:#050A1A;
+  font-family:'Orbitron',monospace;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  text-align:center;
+  padding:15px 24px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+  transition:all .25s;
+  box-shadow:0 0 20px rgba(74,229,74,.3);
+  width:100%
+}
+.start-btn:hover{
+  background:var(--g2);
+  box-shadow:0 0 30px rgba(74,229,74,.5);
+  transform:translateY(-2px)
+}
+.hidden{display:none!important}
+.footer{
+  text-align:center;
+  margin-top:56px;
+  padding-top:20px;
+  border-top:1px solid rgba(255,255,255,.06)
+}
+.footer p{
+  font-family:'Orbitron',monospace;
+  font-size:8px;
+  letter-spacing:3px;
+  color:rgba(200,168,75,.35)
+}
+@media(max-width:480px){
+  .wrap{padding:20px 14px 60px}
+  .card,.r-card{padding:20px 16px}
+  .hud{padding:14px}
+}
+</style>
+</head>
+<body>
+<div id="pts"></div>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="b-tag">Juego interactivo · Identidad · El Código de Aya</div>
+    <h1 class="b-title">¿Qué espejo <span>te está definiendo?</span></h1>
+    <p class="b-sub">Un juego sobre identidad, mirada ajena y la versión de ti que aparece según el reflejo que eliges consultar.</p>
+    <div class="b-line"></div>
+  </div>
+
+  <div class="intro">
+    <div class="i-lbl">// Misión</div>
+    <p>No todos los espejos devuelven la misma imagen. Algunos reflejan lo que muestras. Otros, lo que temes. Y otros, lo que todavía no te atreves a mirar.</p>
+    <p>Este juego mide cuánto dependes de la mirada ajena, cuánto sostienes tu propio centro y qué versión de ti gana fuerza cuando el mundo te devuelve un reflejo distinto.</p>
+  </div>
+
+  <div class="hud">
+    <div class="hud-title">Estado del reflejo</div>
+
+    <div class="stat">
+      <div class="stat-row"><span class="stat-name">Autodefinición</span><span class="stat-val" id="autoVal">54%</span></div>
+      <div class="track"><div class="fill" id="autoFill" style="width:54%"></div></div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-row"><span class="stat-name">Influencia externa</span><span class="stat-val" id="extVal">48%</span></div>
+      <div class="track"><div class="fill" id="extFill" style="width:48%"></div></div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-row"><span class="stat-name">Máscara social</span><span class="stat-val" id="maskVal">44%</span></div>
+      <div class="track"><div class="fill" id="maskFill" style="width:44%"></div></div>
+    </div>
+  </div>
+
+  <div class="pb"><div class="pf" id="pf" style="width:0%"></div></div>
+  <div class="pt-txt" id="pt">FASE 0 / 6</div>
+
+  <div id="startScreen">
+    <div class="card" style="text-align:center;padding:44px 24px">
+      <div style="font-size:42px;margin-bottom:18px">&#129763;</div>
+      <div class="q-num">PROTOCOLO DE ESPEJOS · ACCESO INICIADO</div>
+      <div class="q-txt" style="text-align:center">6 decisiones.<br>Varios reflejos.<br>Una sola pregunta: ¿quién te está definiendo?</div>
+      <p style="font-size:12px;color:var(--mu);margin-bottom:26px">No se trata de elegir la opción perfecta. Se trata de descubrir qué versión de ti aparece cuando el mundo te mira.</p>
+      <button class="start-btn" id="startBtn">→ ENTRAR EN LA FERIA</button>
+    </div>
+  </div>
+
+  <div id="qScreen" class="hidden">
+    <div class="card" id="qCard">
+      <div class="q-num" id="qNum"></div>
+      <div class="scene" id="sceneTxt"></div>
+      <div class="q-txt" id="qTxt"></div>
+      <div class="opts" id="opts"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <button class="next-btn hidden" id="nextBtn">Continuar →</button>
+  </div>
+
+  <div id="rScreen" class="hidden">
+    <div class="r-card">
+      <div class="r-ico" id="rIco"></div>
+      <div class="r-lbl">// Diagnóstico completado</div>
+      <div class="r-title" id="rTitle"></div>
+      <div class="r-pct" id="rPct"></div>
+      <div class="r-pct-lbl">índice de identidad propia</div>
+      <div class="ab-wrap"><div class="ab" id="ab" style="width:0%"></div></div>
+      <div class="ab-lbls"><span>REFLEJO AJENO</span><span>NÚCLEO PROPIO</span></div>
+      <p class="r-desc" id="rDesc"></p>
+
+      <div class="aya-q">
+        <div class="aya-q-lbl">// Inspirado en el universo de El Código de Aya: Convergencia</div>
+        <p id="aQ"></p>
+        <cite id="aC"></cite>
+      </div>
+
+      <div class="social-links">
+        <a href="https://www.tiktok.com/@elcodigodeaya" target="_blank" rel="noopener" class="social-btn social-tiktok">
+          <span class="social-ico">&#127911;</span>TikTok @elcodigodeaya
+        </a>
+        <a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener" class="social-btn social-youtube">
+          <span class="social-ico">&#9654;</span>YouTube @elcodigodeaya_BS
+        </a>
+        <a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener" class="social-btn social-instagram">
+          <span class="social-ico">&#128247;</span>Instagram @elcodigodeaya
+        </a>
+      </div>
+
+      <div class="libro-box">
+        <div class="libro-lbl">// El Código de Aya · Blanca Suárez Álvarez</div>
+        <p class="libro-txt" id="libroTxt"></p>
+        <a href="https://amzn.eu/d/09SzyP6j" target="_blank" rel="noopener" class="cta-am">&#128214; Ver El Código de Aya en Amazon</a>
+      </div>
+
+      <div class="share-box">
+        <div class="share-lbl">// Comparte tu resultado</div>
+        <div class="share-preview" id="sharePreview"></div>
+        <button class="share-btn" id="shareBtn">→ COMPARTIR MI RESULTADO</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:16px">
+      <button class="restart-btn" id="restartBtn">↻ Repetir el juego</button>
+    </div>
+  </div>
+
+  <div class="footer"><p>EL CÓDIGO DE AYA · © 2025 BLANCA SUÁREZ ÁLVAREZ</p></div>
+</div>
+
+<script>
+(function(){
+
+  var phases = [
+    {
+      n:"FASE 1 · El primer reflejo",
+      scene:"Entras en un lugar donde cada espejo parece mostrar algo distinto. El primero no te devuelve cómo eres, sino cómo te ve alguien que acaba de conocerte.",
+      q:"¿Qué te incomoda más de ese reflejo?",
+      o:[
+        {t:"Que me reduzca a una primera impresión.",auto:12,ext:-6,mask:-4,fb:"Tu reacción muestra necesidad de sostener un núcleo propio más allá de lo que otros proyectan sobre ti."},
+        {t:"Que quizá tenga razón y yo no quiera verlo.",auto:2,ext:10,mask:6,fb:"Concedes mucho poder al reflejo ajeno, incluso antes de contrastarlo con lo que tú sabes de ti."},
+        {t:"No me incomoda. Toda mirada muestra solo una parte.",auto:10,ext:-2,mask:-2,fb:"Reconoces que ningún espejo agota la verdad completa. Buena señal de flexibilidad interna."}
+      ]
+    },
+    {
+      n:"FASE 2 · La opinión que pesa",
+      scene:"Alguien importante para ti dice algo sobre tu forma de ser. No es del todo cruel, pero te deja una grieta por dentro.",
+      q:"¿Qué haces con esa frase?",
+      o:[
+        {t:"La convierto en duda y me la llevo conmigo bastante tiempo.",auto:-4,ext:14,mask:8,fb:"Tiendes a interiorizar mucho las miradas que importan. Eso puede descentrarte."},
+        {t:"La escucho, pero necesito contrastarla con lo que yo sé de mí.",auto:14,ext:-4,mask:-2,fb:"Mantienes apertura sin entregarle el timón completo a la voz externa."},
+        {t:"La rechazo de inmediato. Nadie tiene derecho a definirme.",auto:6,ext:-6,mask:4,fb:"Proteges tu identidad, aunque quizá cierras demasiado pronto la posibilidad de aprender algo útil."}
+      ]
+    },
+    {
+      n:"FASE 3 · La máscara útil",
+      scene:"Descubres que una versión más segura, más impecable y más controlada de ti te abre muchas puertas.",
+      q:"¿Cómo te relacionas con esa versión?",
+      o:[
+        {t:"La uso cuando hace falta, pero intento no confundirme con ella.",auto:12,ext:-2,mask:4,fb:"Sabes usar la máscara sin dejar que sustituya del todo a tu identidad más genuina."},
+        {t:"Me agarro a ella. Prefiero que vean esa versión y no la otra.",auto:-2,ext:8,mask:16,fb:"La máscara empieza a ocupar demasiado espacio y a organizar tu relación con el mundo."},
+        {t:"La evito por completo, aunque a veces me perjudique.",auto:8,ext:-4,mask:-8,fb:"Valoras la autenticidad, aunque puede costarte adaptarte a ciertos contextos sociales."}
+      ]
+    },
+    {
+      n:"FASE 4 · El espejo roto",
+      scene:"Un día alguien te malinterpreta por completo. El reflejo que te devuelve no se parece a lo que eres ni a lo que intentabas mostrar.",
+      q:"¿Qué pesa más en ese momento?",
+      o:[
+        {t:"Me duele que no hayan visto lo esencial de mí.",auto:10,ext:4,mask:2,fb:"Necesitas ser comprendida, pero no desapareces dentro de la mala interpretación."},
+        {t:"Empiezo a preguntarme si soy así y no me doy cuenta.",auto:-6,ext:16,mask:6,fb:"El reflejo ajeno penetra con mucha fuerza en tu autopercepción."},
+        {t:"Sé que el error existe y dejo que el tiempo lo coloque.",auto:14,ext:-6,mask:-2,fb:"Tienes una base interna bastante firme y no colapsas ante una lectura equivocada."}
+      ]
+    },
+    {
+      n:"FASE 5 · La mirada del grupo",
+      scene:"En un entorno nuevo, notas que la gente espera una versión concreta de ti. Si la cumples, encajas rápido. Si no, quedas fuera.",
+      q:"¿Qué sueles hacer?",
+      o:[
+        {t:"Me adapto bastante para no desentonar.",auto:-4,ext:12,mask:10,fb:"La pertenencia tiene mucho peso para ti. Eso puede alejarte de tu propio centro."},
+        {t:"Me adapto un poco, pero dejo señales de quién soy realmente.",auto:12,ext:-2,mask:4,fb:"Buena estrategia: flexibilidad sin disolución."},
+        {t:"Prefiero no encajar antes que deformarme.",auto:14,ext:-8,mask:-4,fb:"Tu identidad pesa más que la aceptación inmediata del grupo."}
+      ]
+    },
+    {
+      n:"FASE 6 · El espejo final",
+      scene:"Ante ti aparecen cuatro espejos: uno muestra lo que otros esperan de ti, otro lo que fuiste, otro lo que temes ser y otro lo que todavía podrías llegar a ser.",
+      q:"¿Cuál eliges mirar más tiempo?",
+      o:[
+        {t:"El que muestra lo que podría llegar a ser.",auto:18,ext:-4,mask:-2,fb:"Tu identidad mira hacia adelante. No te define solo el pasado ni la expectativa ajena."},
+        {t:"El que muestra lo que otros esperan de mí.",auto:-6,ext:18,mask:10,fb:"La mirada externa sigue siendo una fuerza muy organizadora en tu identidad."},
+        {t:"El que muestra lo que temo ser.",auto:6,ext:4,mask:6,fb:"Tiendes a explorar tus sombras, aunque a veces les das más espacio del necesario."}
+      ]
+    }
+  ];
+
+  var results = [
+    {
+      min:0,max:49,
+      ico:"&#129765;",
+      title:"REFLEJO\nDEPENDIENTE",
+      pct:"36%",
+      ab:36,
+      desc:"Las miradas externas tienen un peso fuerte en tu identidad. Lo que otros ven, esperan o proyectan sobre ti puede alterar bastante tu percepción interna. Eso no significa debilidad: significa sensibilidad al vínculo. Pero tu reto es no entregar tu centro a reflejos que solo muestran una parte.",
+      aq:"A veces no nos perdemos por falta de identidad, sino por exceso de espejos.",
+      ac:"Juego inspirado en el universo de El Código de Aya: Convergencia",
+      libro:"Este resultado conecta con una de las preguntas que atraviesan la saga: cuánto de lo que creemos ser nace de dentro… y cuánto depende de la mirada que elegimos consultar."
+    },
+    {
+      min:50,max:69,
+      ico:"&#127760;",
+      title:"IDENTIDAD\nEN TRANSICIÓN",
+      pct:"61%",
+      ab:61,
+      desc:"Ya has empezado a distinguir entre tu voz y el eco de las expectativas ajenas. A veces te afectan demasiado ciertas miradas, pero cada vez reconoces mejor cuándo un reflejo te ayuda a crecer y cuándo solo te confunde. Estás en un punto de cambio importante.",
+      aq:"No todos los espejos mienten. Pero ninguno debería decidir por ti.",
+      ac:"Juego inspirado en el universo de El Código de Aya: Convergencia",
+      libro:"En el universo de El Código de Aya, la identidad no es algo fijo: es una tensión entre percepción, elección y transformación."
+    },
+    {
+      min:70,max:86,
+      ico:"&#129504;",
+      title:"NÚCLEO\nPROPIO",
+      pct:"82%",
+      ab:82,
+      desc:"Tienes una base interna bastante sólida. Escuchas, observas y aprendes de los reflejos, pero no te dejas gobernar por ellos. Sabes que el mundo devuelve versiones distintas de ti, y aun así mantienes una relación bastante clara con tu propio centro.",
+      aq:"La libertad empieza cuando puedes mirar un reflejo sin confundirte con él.",
+      ac:"Juego inspirado en el universo de El Código de Aya: Convergencia",
+      libro:"Tu resultado encaja con una idea central de la saga: la identidad más fuerte no es la que se blinda, sino la que aprende a sostenerse sin perder sensibilidad."
+    },
+    {
+      min:87,max:100,
+      ico:"&#128142;",
+      title:"ESPEJO\nLIBRE",
+      pct:"97%",
+      ab:97,
+      desc:"Tu identidad tiene un alto grado de autonomía. Puedes habitar distintos contextos sin diluirte, leer miradas ajenas sin obedecerlas y adaptarte sin perder tu línea interna. No niegas los reflejos: simplemente ya no dejas que ellos escriban tu verdad por ti.",
+      aq:"El reflejo más valioso no es el que te define, sino el que te ayuda a verte sin robarte el centro.",
+      ac:"Juego inspirado en el universo de El Código de Aya: Convergencia",
+      libro:"Este resultado conecta con el tono más profundo de la saga: la verdadera evolución no consiste en parecer otra persona, sino en acercarte más a lo que solo tú puedes llegar a ser."
+    }
+  ];
+
+  var cur = 0, selected = null;
+  var auto = 54, ext = 48, mask = 44;
+
+  var startScreen = document.getElementById("startScreen");
+  var qScreen = document.getElementById("qScreen");
+  var rScreen = document.getElementById("rScreen");
+  var qCard = document.getElementById("qCard");
+  var qNum = document.getElementById("qNum");
+  var sceneTxt = document.getElementById("sceneTxt");
+  var qTxt = document.getElementById("qTxt");
+  var opts = document.getElementById("opts");
+  var feedback = document.getElementById("feedback");
+  var nextBtn = document.getElementById("nextBtn");
+  var pf = document.getElementById("pf");
+  var pt = document.getElementById("pt");
+
+  function clamp(n){ return Math.max(0, Math.min(100, n)); }
+
+  function updateHud(){
+    auto = clamp(auto);
+    ext = clamp(ext);
+    mask = clamp(mask);
+
+    document.getElementById("autoVal").textContent = auto + "%";
+    document.getElementById("extVal").textContent = ext + "%";
+    document.getElementById("maskVal").textContent = mask + "%";
+
+    document.getElementById("autoFill").style.width = auto + "%";
+    document.getElementById("extFill").style.width = ext + "%";
+    document.getElementById("maskFill").style.width = mask + "%";
+  }
+
+  (function(){
+    var c = ["#4AE54A","#C8A84B","#00AAFF","#9A7BFF"];
+    for(var i=0;i<28;i++){
+      var d=document.createElement("div");
+      d.className="pt";
+      var s=Math.random()*4+2;
+      d.style.cssText=
+        "width:"+s+"px;height:"+s+"px;left:"+(Math.random()*100)+"%;background:"+c[i%c.length]+";animation-duration:"+(Math.random()*12+8)+"s;animation-delay:"+(-Math.random()*12)+"s;opacity:0";
+      document.getElementById("pts").appendChild(d);
+    }
+  })();
+
+  document.getElementById("startBtn").addEventListener("click", function(){
+    startScreen.classList.add("hidden");
+    qScreen.classList.remove("hidden");
+    render();
+  });
+
+  function render(){
+    selected = null;
+    feedback.classList.remove("show");
+    feedback.textContent = "";
+    nextBtn.classList.add("hidden");
+
+    var p = phases[cur];
+    qNum.textContent = p.n;
+    sceneTxt.textContent = p.scene;
+    qTxt.textContent = p.q;
+    opts.innerHTML = "";
+
+    p.o.forEach(function(op){
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = op.t;
+      b.addEventListener("click", function(){
+        if(selected !== null) return;
+        selected = op;
+        document.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel");});
+        b.classList.add("sel");
+
+        auto += op.auto;
+        ext += op.ext;
+        mask += op.mask;
+        updateHud();
+
+        feedback.textContent = op.fb;
+        feedback.classList.add("show");
+        nextBtn.classList.remove("hidden");
+      });
+      opts.appendChild(b);
+    });
+
+    var pct = Math.round((cur / phases.length) * 100);
+    pf.style.width = pct + "%";
+    pt.textContent = "FASE " + (cur + 1) + " / " + phases.length;
+
+    qCard.style.animation = "none";
+    qCard.offsetHeight;
+    qCard.style.animation = "fi .5s ease";
+  }
+
+  nextBtn.addEventListener("click", function(){
+    cur++;
+    if(cur < phases.length){
+      render();
+    } else {
+      showResult();
+    }
+  });
+
+  function finalScore(){
+    return clamp(Math.round((auto * 0.5) + ((100 - ext) * 0.3) + ((100 - mask) * 0.2)));
+  }
+
+  function showResult(){
+    pf.style.width = "100%";
+    pt.textContent = "JUEGO COMPLETADO";
+    qScreen.classList.add("hidden");
+    rScreen.classList.remove("hidden");
+
+    var s = finalScore();
+    var r = results.find(function(x){ return s >= x.min && s <= x.max; }) || results[0];
+
+    document.getElementById("rIco").innerHTML = r.ico;
+    document.getElementById("rTitle").textContent = r.title;
+    document.getElementById("rPct").textContent = r.pct;
+    document.getElementById("rDesc").textContent = r.desc;
+    document.getElementById("aQ").textContent = r.aq;
+    document.getElementById("aC").textContent = r.ac;
+    document.getElementById("libroTxt").textContent = r.libro;
+
+    setTimeout(function(){
+      document.getElementById("ab").style.width = r.ab + "%";
+    },400);
+
+    var shareText =
+      "Mi resultado en ¿Qué espejo te está definiendo?: " + r.pct + "\n" +
+      r.title.replace("\n"," ") + "\n\n" +
+      r.aq + "\n\n" +
+      "Haz el juego → @elcodigodeaya";
+
+    document.getElementById("sharePreview").textContent = shareText;
+
+    document.getElementById("shareBtn").onclick = function(){
+      if(navigator.share){
+        navigator.share({
+          title:"¿Qué espejo te está definiendo?",
+          text:shareText,
+          url:window.location.href
+        }).catch(function(){});
+      } else {
+        navigator.clipboard.writeText(shareText + " " + window.location.href).then(function(){
+          document.getElementById("shareBtn").textContent = "✓ COPIADO AL PORTAPAPELES";
+          setTimeout(function(){
+            document.getElementById("shareBtn").textContent = "→ COMPARTIR MI RESULTADO";
+          },2500);
+        }).catch(function(){});
+      }
+    };
+  }
+
+  document.getElementById("restartBtn").addEventListener("click", function(){
+    cur = 0;
+    selected = null;
+    auto = 54;
+    ext = 48;
+    mask = 44;
+    updateHud();
+    document.getElementById("ab").style.width = "0%";
+    rScreen.classList.add("hidden");
+    qScreen.classList.remove("hidden");
+    render();
+  });
+
+  updateHud();
+
+})();
+</script>
+</body>
+</html>
