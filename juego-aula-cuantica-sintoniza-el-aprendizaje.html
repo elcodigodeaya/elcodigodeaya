@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Aula Cuántica · El Código de Aya</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Raleway:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050A1A;color:#dff;font-family:Raleway,sans-serif;overflow:hidden}
+#bg{position:fixed;inset:0;z-index:0}
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+h1,h2,.o{font-family:Orbitron,sans-serif}
+.screen{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;overflow:auto}
+.screen.on{display:flex}
+h1{font-size:clamp(26px,8vw,40px);margin:8px 0;color:#0ff;text-shadow:0 0 18px #0ff,0 0 40px #0ff6;letter-spacing:2px;animation:glow 3s infinite alternate}
+@keyframes glow{to{text-shadow:0 0 8px #f0f,0 0 30px #f0f8;color:#8ff}}
+h2{color:#f0f;text-shadow:0 0 14px #f0f;font-size:clamp(20px,6vw,28px);margin:6px 0}
+p{line-height:1.5;margin:8px 0;max-width:430px}
+.pill{display:inline-block;border:1px solid #0ff7;border-radius:20px;padding:4px 12px;font-size:12px;color:#0ff;margin-bottom:8px}
+.btn{font-family:Orbitron,sans-serif;font-weight:800;font-size:17px;color:#050A1A;background:linear-gradient(90deg,#0ff,#0f9);border:0;border-radius:14px;padding:18px 34px;margin:12px 6px;min-height:58px;box-shadow:0 0 22px #0ff8;cursor:pointer;animation:pulse 2s infinite}
+.btn.alt{background:linear-gradient(90deg,#f0f,#a0f);color:#fff;box-shadow:0 0 22px #f0f8}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;font-size:13px;width:100%;max-width:400px}
+.legend div{border:1px solid;border-radius:10px;padding:8px;background:#0a142a}
+#hud{display:flex;justify-content:space-between;padding:10px 14px 0;font-family:Orbitron;font-size:14px}
+#rule{margin:6px 12px;padding:8px 10px;border:1px solid #f0f;border-radius:10px;font-size:13px;text-align:center;background:#f0f1;min-height:52px;transition:.3s}
+#rule b{color:#0ff;font-family:Orbitron;font-size:12px;display:block}
+#bar{height:5px;background:#123;margin:0 12px;border-radius:3px;overflow:hidden}
+#bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#0f9,#0ff,#f0f)}
+#cv{flex:1;width:100%;touch-action:none;min-height:0}
+.stats{width:100%;max-width:400px;margin:10px 0}
+.st{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0}
+.st span:first-child{width:112px;text-align:left}
+.st em{flex:1;height:10px;background:#123;border-radius:5px;overflow:hidden}
+.st em i{display:block;height:100%;width:0;transition:width 1.2s}
+footer{padding:8px;text-align:center;font-size:12px;position:relative;z-index:1}
+footer a{color:#0ff;margin:0 8px;text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="app">
+<section class="screen on" id="s0">
+<span class="pill">Pulso del día · Educación</span>
+<h1>AULA CUÁNTICA</h1>
+<p>La escuela del futuro se está reescribiendo ahora mismo. Tú eres el haz tutor: mueve tu rayo y atrapa lo que de verdad enciende una mente.</p>
+<div class="legend">
+<div style="color:#0ff;border-color:#0ff">◆ Curiosidad</div>
+<div style="color:#0f9;border-color:#0f9">▲ Pensamiento crítico</div>
+<div style="color:#f0f;border-color:#f0f">● Empatía</div>
+<div style="color:#fa3;border-color:#fa3">■ Dato suelto</div>
+</div>
+<p style="font-size:13px;opacity:.8">Toca el carril (o usa ← →) para moverte. Cada 15 s cambia la ley educativa y con ella el valor de cada cosa. 45 segundos.</p>
+<button class="btn" id="go">ENCENDER AULA</button>
+</section>
+<section id="s1" class="screen" style="padding:0;justify-content:flex-start;align-items:stretch">
+<div id="hud"><span id="sc" style="color:#0ff">0 pts</span><span id="tm" style="color:#f0f">45</span></div>
+<div id="rule"></div>
+<div id="bar"><i id="bi"></i></div>
+<canvas id="cv"></canvas>
+</section>
+<section class="screen" id="s2">
+<span class="pill">Tu mente educadora</span>
+<h2 id="rn"></h2>
+<p id="rd"></p>
+<div class="stats" id="stats"></div>
+<div class="o" id="fs" style="color:#0f9;font-size:15px"></div>
+<div>
+<button class="btn alt" id="sh">COMPARTIR</button>
+<button class="btn" id="re">REPETIR</button>
+</div>
+<p id="msg" style="font-size:12px;color:#0f9;min-height:16px"></p>
+</section>
+</div>
+<footer>
+<a href="https://www.elcodigodeaya.com" target="_blank" rel="noopener">Web</a>
+<a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener">Instagram</a>
+<a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener">YouTube</a>
+</footer>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+// fondo
+var bg=$('bg'),bx=bg.getContext('2d'),P=[],t0=0;
+function rs(){bg.width=innerWidth;bg.height=innerHeight}
+rs();addEventListener('resize',rs);
+for(var i=0;i<60;i++)P.push({x:Math.random(),y:Math.random(),v:.0002+Math.random()*.0006,c:['#0ff','#f0f','#0f9'][i%3]});
+function bgl(t){
+bx.clearRect(0,0,bg.width,bg.height);
+bx.strokeStyle='rgba(0,255,255,.07)';bx.lineWidth=1;
+var g=40,o=(t/60)%g;
+for(var x=0;x<bg.width;x+=g){bx.beginPath();bx.moveTo(x,0);bx.lineTo(x,bg.height);bx.stroke()}
+for(var y=-g;y<bg.height;y+=g){bx.beginPath();bx.moveTo(0,y+o);bx.lineTo(bg.width,y+o);bx.stroke()}
+P.forEach(function(p){p.y-=p.v*16;if(p.y<0)p.y=1;bx.fillStyle=p.c;bx.globalAlpha=.6;bx.fillRect(p.x*bg.width,p.y*bg.height,2,2)});
+bx.globalAlpha=1;requestAnimationFrame(bgl)}
+requestAnimationFrame(bgl);
+// juego
+var T={
+cur:{n:'Curiosidad',c:'#0ff'},
+cri:{n:'Pensamiento crítico',c:'#0f9'},
+emp:{n:'Empatía',c:'#f0f'},
+dat:{n:'Dato suelto',c:'#fa3'}};
+var KEYS=['cur','cri','emp','dat'];
+var RULES=[
+{t:'AULA ABIERTA',d:'Todo aprendizaje cuenta. Los datos suman poco.',w:{cur:2,cri:2,emp:2,dat:1}},
+{t:'SEMANA DE EXÁMENES',d:'Memorizar se premia. La empatía no puntúa en el boletín.',w:{cur:1,cri:1,emp:0,dat:4}},
+{t:'ERA DE LA IA',d:'La máquina ya sabe los datos: restan. Pensar y sentir se disparan.',w:{cur:2,cri:4,emp:3,dat:-3}}];
+var cv=$('cv'),cx=cv.getContext('2d'),W,H;
+var st,raf;
+function size(){var r=cv.getBoundingClientRect();W=cv.width=r.width;H=cv.height=r.height}
+function show(i){for(var k=0;k<3;k++)$('s'+k).classList.toggle('on',k==i)}
+function start(){
+show(1);size();
+st={lane:1,x:W/2,o:[],fx:[],score:0,cnt:{cur:0,cri:0,emp:0,dat:0},time:0,sp:0,last:0,ph:-1,run:true,shake:0};
+setRule(0);
+last=performance.now();raf=requestAnimationFrame(loop)}
+var last;
+function setRule(i){st.ph=i;var r=RULES[i];
+$('rule').innerHTML='<b>LEY '+(i+1)+': '+r.t+'</b>'+r.d+'<br><small>'+KEYS.map(function(k){return '<span style="color:'+T[k].c+'">'+(r.w[k]>0?'+':'')+r.w[k]+'</span>'}).join(' · ')+'</small>';
+st.shake=1}
+function spawn(){
+var k=KEYS[Math.random()*4|0];
+st.o.push({l:Math.random()*3|0,y:-20,k:k,v:H*(.28+st.time/45*.22)*(.85+Math.random()*.4)})}
+function loop(n){
+if(!st.run)return;
+var dt=Math.min(.05,(n-last)/1000);last=n;
+st.time+=dt;
+var ph=Math.min(2,st.time/15|0);if(ph!=st.ph)setRule(ph);
+st.sp-=dt;if(st.sp<=0){spawn();st.sp=.75-st.time/45*.3}
+var tx=(st.lane+.5)*W/3;st.x+=(tx-st.x)*Math.min(1,dt*16);
+var py=H-50,w=RULES[st.ph].w;
+st.o=st.o.filter(function(o){
+o.y+=o.v*dt;
+if(o.y>=py-14&&o.y<=py+14&&o.l==st.lane){
+st.cnt[o.k]++;st.score+=w[o.k];
+st.fx.push({x:(o.l+.5)*W/3,y:py,t:0,c:T[o.k].c,s:(w[o.k]>0?'+':'')+w[o.k]});
+if(w[o.k]<0)st.shake=1;return false}
+return o.y<H+20});
+st.fx=st.fx.filter(function(f){f.t+=dt;return f.t<.7});
+st.shake=Math.max(0,st.shake-dt*3);
+$('sc').textContent=st.score+' pts';
+$('tm').textContent=Math.max(0,Math.ceil(45-st.time));
+$('bi').style.width=Math.max(0,100-st.time/45*100)+'%';
+draw(py);
+if(st.time>=45){st.run=false;end();return}
+raf=requestAnimationFrame(loop)}
+function shape(k,x,y,r){cx.beginPath();
+if(k=='cur'){cx.moveTo(x,y-r);cx.lineTo(x+r,y);cx.lineTo(x,y+r);cx.lineTo(x-r,y)}
+else if(k=='cri'){cx.moveTo(x,y-r);cx.lineTo(x+r,y+r*.8);cx.lineTo(x-r,y+r*.8)}
+else if(k=='emp'){cx.arc(x,y,r,0,7)}
+else{cx.rect(x-r*.8,y-r*.8,r*1.6,r*1.6)}
+cx.closePath()}
+function draw(py){
+cx.clearRect(0,0,W,H);
+cx.save();
+if(st.shake>0)cx.translate((Math.random()-.5)*st.shake*6,(Math.random()-.5)*st.shake*6);
+for(var i=0;i<3;i++){
+cx.fillStyle=i==st.lane?'rgba(0,255,255,.10)':'rgba(255,255,255,.02)';
+cx.fillRect(i*W/3+2,0,W/3-4,H)}
+cx.shadowBlur=14;
+st.o.forEach(function(o){
+var c=T[o.k].c,x=(o.l+.5)*W/3;
+cx.shadowColor=c;cx.fillStyle=c+'33';cx.strokeStyle=c;cx.lineWidth=3;
+shape(o.k,x,o.y,18);cx.fill();cx.stroke()});
+// haz tutor
+cx.shadowColor='#0ff';cx.shadowBlur=24;
+var g=cx.createLinearGradient(0,py-H,0,py);g.addColorStop(0,'rgba(0,255,255,0)');g.addColorStop(1,'rgba(0,255,255,.18)');
+cx.fillStyle=g;cx.fillRect(st.x-22,0,44,py);
+cx.fillStyle='#0ff';cx.fillRect(st.x-38,py+8,76,8);
+cx.fillStyle='#f0f';cx.fillRect(st.x-12,py+16,24,4);
+cx.shadowBlur=0;cx.font='bold 18px Orbitron';cx.textAlign='center';
+st.fx.forEach(function(f){cx.globalAlpha=1-f.t/.7;cx.fillStyle=f.c;cx.fillText(f.s,f.x,f.y-20-f.t*60)});
+cx.globalAlpha=1;cx.restore()}
+function pt(e){var r=cv.getBoundingClientRect();var x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;st.lane=Math.max(0,Math.min(2,x/r.width*3|0))}
+cv.addEventListener('pointerdown',function(e){if(st&&st.run)pt(e)});
+cv.addEventListener('pointermove',function(e){if(st&&st.run&&e.buttons)pt(e)});
+addEventListener('keydown',function(e){if(!st||!st.run)return;
+if(e.key=='ArrowLeft')st.lane=Math.max(0,st.lane-1);
+if(e.key=='ArrowRight')st.lane=Math.min(2,st.lane+1)});
+var res='';
+function end(){
+var c=st.cnt,tot=c.cur+c.cri+c.emp+c.dat||1;
+var top='cur',m=-1;
+['cur','cri','emp','dat'].forEach(function(k){if(c[k]>m){m=c[k];top=k}});
+var bal=Math.min(c.cur,c.cri,c.emp)>=3&&c.dat<=Math.min(c.cur,c.cri,c.emp)+2;
+var R={
+cur:['Chispa de Preguntas','Atrapas lo que empuja a preguntar. Tu aula huele a laboratorio abierto: nadie sale con respuestas, todos salen con mejores dudas.'],
+cri:['Brújula Crítica','Tu instinto separa señal de ruido. Educas para que nadie se trague una pantalla —ni una autoridad— sin examinarla.'],
+emp:['Tejedora de Puentes','Cultivas mentes que entienden a otras mentes. Para ti aprender es, sobre todo, aprender a convivir.'],
+dat:['Archivista Viviente','Guardas el saber con devoción. Cuidado: en la era de la IA, la memoria necesita preguntas y corazón para florecer.']};
+var r=bal?['Constelación Completa','Sostienes curiosidad, crítica y empatía a la vez. Tu aula es un ecosistema: el aprendizaje que el futuro necesita.']:R[top];
+if(st.score<20&&!bal)r=[r[0]+' en Ignición',r[1]];
+$('rn').textContent=r[0];$('rd').textContent=r[1];
+var h='';KEYS.forEach(function(k){h+='<div class="st"><span style="color:'+T[k].c+'">'+T[k].n+'</span><em><i data-w="'+Math.round(c[k]/tot*100)+'" style="background:'+T[k].c+';box-shadow:0 0 8px '+T[k].c+'"></i></em><span>'+c[k]+'</span></div>'});
+$('stats').innerHTML=h;
+$('fs').textContent=st.score+' puntos de aula';
+show(2);
+setTimeout(function(){document.querySelectorAll('.st i').forEach(function(i){i.style.width=i.dataset.w+'%'})},80);
+res='🎓 Aula Cuántica · mi mente educadora es «'+r[0]+'» ('+st.score+' pts). ¿Qué educación cultivas tú? https://www.elcodigodeaya.com';
+$('msg').textContent=''}
+$('go').onclick=start;$('re').onclick=start;
+$('sh').onclick=function(){
+if(navigator.share){navigator.share({title:'Aula Cuántica',text:res}).catch(function(){})}
+else if(navigator.clipboard){navigator.clipboard.writeText(res).then(function(){$('msg').textContent='Texto copiado. ¡Pégalo donde quieras!'},function(){$('msg').textContent=res})}
+else{$('msg').textContent=res}};
+addEventListener('resize',function(){if(st&&st.run)size()});
+})();
+</script>
+</body>
+</html>
