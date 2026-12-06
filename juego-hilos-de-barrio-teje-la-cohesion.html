@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hilos de Barrio: Teje la Cohesión · El Código de Aya</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050A1A;--cy:#00F0FF;--mg:#FF2BD6;--gr:#39FF88;--tx:#DCE8FF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:Raleway,sans-serif;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:0}
+#app{position:relative;z-index:1;max-width:620px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:14px 14px 0}
+h1,h2,.orb{font-family:Orbitron,sans-serif}
+h1{font-size:clamp(1.5rem,7vw,2.2rem);margin:6px 0;letter-spacing:1px;color:var(--cy);text-shadow:0 0 14px var(--cy),0 0 32px #00f0ff55;line-height:1.15}
+h1 span{color:var(--mg);text-shadow:0 0 14px var(--mg)}
+.kick{font-family:Orbitron;font-size:.7rem;letter-spacing:3px;color:var(--gr);text-transform:uppercase}
+.card{background:#0a1530cc;border:1px solid #00f0ff44;border-radius:16px;padding:18px;box-shadow:0 0 24px #00f0ff18,inset 0 0 30px #00f0ff08;backdrop-filter:blur(4px);animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+p{line-height:1.5;margin:.6em 0}
+.btn{display:block;width:100%;min-height:56px;margin:10px 0;padding:14px 16px;font:700 .95rem Orbitron,sans-serif;letter-spacing:1px;color:var(--bg);background:linear-gradient(90deg,var(--cy),var(--gr));border:0;border-radius:14px;cursor:pointer;box-shadow:0 0 18px #00f0ff77;transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:transparent;color:var(--mg);border:1.5px solid var(--mg);box-shadow:0 0 14px #ff2bd655;font-family:Raleway;font-size:1rem;text-align:left;text-transform:none;letter-spacing:0}
+.btn.alt b{font-family:Orbitron;font-size:.85rem;display:block;margin-bottom:3px}
+.hide{display:none!important}
+#hud{display:flex;gap:8px;align-items:center;font-family:Orbitron;font-size:.8rem;margin-bottom:8px}
+#hud div{flex:1;background:#0a1530cc;border:1px solid #00f0ff33;border-radius:10px;padding:7px 8px;text-align:center}
+#hud small{display:block;font-size:.55rem;color:#8fb0d8;letter-spacing:1px}
+#bar{height:8px;border-radius:6px;background:#12204a;overflow:hidden;margin-bottom:8px}
+#bar i{display:block;height:100%;width:50%;background:linear-gradient(90deg,var(--mg),var(--cy),var(--gr));transition:width .3s;box-shadow:0 0 10px var(--cy)}
+#wrap{position:relative;flex:1;min-height:340px;max-height:70vh;border:1px solid #00f0ff33;border-radius:16px;background:#060e24aa;touch-action:none;overflow:hidden}
+canvas#g{position:absolute;inset:0;width:100%;height:100%}
+#msg{text-align:center;font-size:.85rem;min-height:2.4em;color:#9fc3ee;margin:8px 0 0}
+#ev{position:absolute;inset:0;background:#050a1ae8;display:flex;flex-direction:column;justify-content:center;padding:14px;z-index:5;overflow:auto}
+#ev h2{font-size:1.05rem;color:var(--mg);margin:0 0 4px;text-shadow:0 0 10px var(--mg)}
+.big{font-family:Orbitron;font-size:clamp(1.4rem,6.5vw,2rem);color:var(--gr);text-shadow:0 0 16px var(--gr);margin:8px 0;line-height:1.2}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stats div{background:#07102a;border:1px solid #00f0ff33;border-radius:10px;padding:10px 4px;text-align:center;font-family:Orbitron;font-size:1.1rem;color:var(--cy)}
+.stats small{display:block;font:600 .65rem Raleway;color:#8fb0d8;margin-top:3px}
+footer{margin-top:auto;padding:22px 0 18px;text-align:center;font-size:.8rem}
+footer a{color:var(--cy);margin:0 8px;text-decoration:none;display:inline-block;padding:6px 2px;border-bottom:1px solid #00f0ff55}
+footer p{color:#6f8bb5;margin:6px 0 0;font-size:.72rem}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="app">
+<header><div class="kick">El Código de Aya · Sociedad</div><h1>HILOS DE <span>BARRIO</span></h1></header>
+
+<section id="intro" class="card">
+<p>Un barrio de <b>doce vecinos</b>. El aislamiento los enfría poco a poco: quien se queda sin calor humano se <b style="color:var(--mg)">silencia</b>.</p>
+<p>🧵 <b>Toca un vecino y luego otro</b> para tender un hilo (máx. 3 por vecino). Tócalos de nuevo para quitarlo.<br>
+🚪 <b>Toca dos veces</b> al mismo vecino para visitarlo y darle calor al instante.<br>
+⚖️ Cuatro crisis te harán elegir. Cada decisión cuesta algo.</p>
+<p style="color:#8fb0d8;font-size:.85rem">Duración: ~70 segundos. Inspirado en la investigación sobre soledad y cohesión social.</p>
+<button class="btn" id="start">TEJER EL BARRIO</button>
+</section>
+
+<section id="game" class="hide">
+<div id="hud"><div><span id="hT">0</span><small>SEGUNDOS</small></div><div><span id="hK">10</span><small>HILOS</small></div><div><span id="hS">0</span><small>SILENCIADOS</small></div></div>
+<div id="bar"><i id="barI"></i></div>
+<div id="wrap"><canvas id="g"></canvas><div id="ev" class="hide"></div></div>
+<p id="msg"></p>
+</section>
+
+<section id="end" class="card hide">
+<div class="kick">Tu resultado</div>
+<div class="big" id="rName"></div>
+<p id="rDesc"></p>
+<div class="stats"><div id="s1">0</div><div id="s2">0</div><div id="s3">0</div></div>
+<button class="btn" id="share">COMPARTIR MI BARRIO</button>
+<button class="btn alt" id="again" style="text-align:center;font-family:Orbitron;font-size:.85rem">VOLVER A TEJER</button>
+<p id="shMsg" style="text-align:center;color:var(--gr);font-size:.85rem"></p>
+</section>
+
+<footer>
+<a href="https://www.elcodigodeaya.com" target="_blank" rel="noopener">Web</a>
+<a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener">Instagram</a>
+<a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener">YouTube</a>
+<p>© El Código de Aya · Blanca Suárez Álvarez</p>
+</footer>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+// ---- fondo animado
+var bg=$('bg'),bx=bg.getContext('2d'),BW,BH,pts=[];
+function rb(){BW=bg.width=innerWidth;BH=bg.height=innerHeight;pts=[];for(var i=0;i<50;i++)pts.push({x:Math.random()*BW,y:Math.random()*BH,v:.2+Math.random()*.6,c:['#00F0FF','#FF2BD6','#39FF88'][i%3]})}
+addEventListener('resize',rb);rb();
+var gp=0;
+function drawBg(){
+bx.clearRect(0,0,BW,BH);gp=(gp+.25)%40;
+bx.strokeStyle='rgba(0,240,255,.07)';bx.lineWidth=1;bx.beginPath();
+for(var x=-40+gp;x<BW;x+=40){bx.moveTo(x,0);bx.lineTo(x,BH)}
+for(var y=-40+gp;y<BH;y+=40){bx.moveTo(0,y);bx.lineTo(BW,y)}
+bx.stroke();
+pts.forEach(function(p){p.y-=p.v;if(p.y<0){p.y=BH;p.x=Math.random()*BW}bx.fillStyle=p.c;bx.globalAlpha=.6;bx.fillRect(p.x,p.y,2,2)});
+bx.globalAlpha=1;
+}
+// ---- juego
+var cv=$('g'),cx=cv.getContext('2d'),W=300,H=400,dpr=1;
+function rs(){var r=$('wrap').getBoundingClientRect();if(!r.width)return;dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',rs);
+var N=12,DUR=66,EVT=[12,26,40,54];
+var nodes,bonds,sel,tokens,tacc,T,state='idle',evI,fx,msgT,lastTs,silencedEver,peakBonds,visits,choices;
+var EVENTS=[
+{t:'Cierra el único bar del barrio',d:'El sitio donde todos se cruzaban baja la persiana.',o:[
+ {h:'Abrir la plaza a todos',s:'+10 calor a todos · se corta 1 hilo',f:function(){all(10);cut(1)}},
+ {h:'Cenas en casas',s:'+3 hilos · -8 calor a todos',f:function(){all(-8);tokens=Math.min(12,tokens+3)}}]},
+{t:'Una app promete conectar a todos',d:'Un algoritmo propone «vecinos ideales» a golpe de notificación.',o:[
+ {h:'Instalarla',s:'+18 calor a todos · se cortan 3 hilos',f:function(){all(18);cut(3)}},
+ {h:'Seguir con lo cercano',s:'+2 hilos',f:function(){tokens=Math.min(12,tokens+2)}}]},
+{t:'Ola de calor: todos se encierran',d:'Nadie sale. Las puertas se cierran una a una.',o:[
+ {h:'Puerta a puerta',s:'+35 calor a los 4 más fríos',f:function(){low(4,35)}},
+ {h:'Abrir el centro climatizado',s:'+12 a todos · se cortan 2 hilos',f:function(){all(12);cut(2)}}]},
+{t:'Llegan vecinos nuevos',d:'No conocen a nadie y miran el barrio desde la ventana.',o:[
+ {h:'Presentarlos en persona',s:'+40 a los 2 más fríos · +2 hilos',f:function(){low(2,40);tokens=Math.min(12,tokens+2)}},
+ {h:'Dejar que se las arreglen',s:'+6 a todos · +3 hilos · -1 hilo extra perdido',f:function(){all(6);tokens=Math.min(12,tokens+2)}}]}
+];
+function all(v){nodes.forEach(function(n){n.w=Math.max(0,Math.min(100,n.w+v));if(v>0)ring(n,'#39FF88')})}
+function low(k,v){nodes.slice().sort(function(a,b){return a.w-b.w}).slice(0,k).forEach(function(n){n.w=Math.min(100,n.w+v);ring(n,'#39FF88')})}
+function cut(k){for(var i=0;i<k&&bonds.length;i++){var j=Math.floor(Math.random()*bonds.length),b=bonds.splice(j,1)[0];nodes[b[0]].deg--;nodes[b[1]].deg--}}
+function ring(n,c){fx.push({x:n.x*W,y:n.y*H,r:10,c:c,a:1})}
+function init(){
+nodes=[];var cols=3,rows=4;
+for(var i=0;i<N;i++){var c=i%cols,r=Math.floor(i/cols);
+ nodes.push({x:(c+.5)/cols+(Math.random()-.5)*.12,y:(r+.5)/rows+(Math.random()-.5)*.08,w:70,deg:0,cd:0,ph:Math.random()*6})}
+bonds=[];sel=-1;tokens=10;tacc=0;T=0;evI=0;fx=[];silencedEver=0;peakBonds=0;visits=0;choices=[];
+setMsg('Toca un vecino y luego otro para tender un hilo.');
+}
+function setMsg(s){$('msg').textContent=s}
+function hasBond(a,b){for(var i=0;i<bonds.length;i++){var x=bonds[i];if((x[0]==a&&x[1]==b)||(x[0]==b&&x[1]==a))return i}return -1}
+function pick(e){
+if(state!=='play')return;
+var r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,bi=-1,bd=1e9;
+nodes.forEach(function(n,i){var d=Math.hypot(n.x*W-px,n.y*H-py);if(d<bd){bd=d;bi=i}});
+if(bd>40){sel=-1;return}
+var n=nodes[bi];
+if(sel<0){sel=bi;return}
+if(sel===bi){
+ if(n.cd<=0){n.w=Math.min(100,n.w+25);n.cd=1.5;visits++;ring(n,'#00F0FF');setMsg('Visita: un café y media hora de charla.')}
+ else setMsg('Acaba de recibir visita. Dale un respiro.');
+ sel=-1;return}
+var k=hasBond(sel,bi);
+if(k>=0){bonds.splice(k,1);nodes[sel].deg--;n.deg--;tokens++;setMsg('Hilo retirado.')}
+else if(tokens<=0)setMsg('Sin hilos. Espera a que se tejan más.');
+else if(nodes[sel].deg>=3||n.deg>=3)setMsg('Ese vecino ya sostiene 3 hilos.');
+else{bonds.push([sel,bi]);nodes[sel].deg++;n.deg++;tokens--;peakBonds=Math.max(peakBonds,bonds.length);ring(n,'#FF2BD6')}
+sel=-1;
+}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();pick(e)});
+function update(dt){
+T+=dt;tacc+=dt;if(tacc>=3.5){tacc-=3.5;if(tokens<10)tokens++}
+var nw=nodes.map(function(n,i){
+ var s=0,c=0;bonds.forEach(function(b){if(b[0]==i){s+=nodes[b[1]].w;c++}else if(b[1]==i){s+=nodes[b[0]].w;c++}});
+ var w=n.w+(-5+3*n.deg)*dt;if(c)w+=0.3*(s/c-n.w)*dt;
+ n.cd-=dt;return Math.max(0,Math.min(100,w))});
+nodes.forEach(function(n,i){n.w=nw[i]});
+if(evI<EVT.length&&T>=EVT[evI])showEv();
+if(T>=DUR)finish();
+}
+function showEv(){
+state='event';var e=EVENTS[evI];evI++;sel=-1;
+var h='<h2 class="orb">⚠ '+e.t.toUpperCase()+'</h2><p>'+e.d+'</p>';
+e.o.forEach(function(o,i){h+='<button class="btn alt" data-i="'+i+'"><b>'+o.h+'</b>'+o.s+'</button>'});
+var ev=$('ev');ev.innerHTML=h;ev.classList.remove('hide');
+ev.querySelectorAll('button').forEach(function(b){b.onclick=function(){
+ var i=+b.getAttribute('data-i');e.o[i].f();choices.push(i);ev.classList.add('hide');state='play';setMsg('Decisión tomada: '+e.o[i].h+'.')}});
+}
+function draw(ts){
+cx.clearRect(0,0,W,H);
+bonds.forEach(function(b){var a=nodes[b[0]],c=nodes[b[1]];
+ var g=cx.createLinearGradient(a.x*W,a.y*H,c.x*W,c.y*H);g.addColorStop(0,col(a.w));g.addColorStop(1,col(c.w));
+ cx.strokeStyle=g;cx.lineWidth=2.5;cx.shadowColor='#00F0FF';cx.shadowBlur=10;cx.beginPath();cx.moveTo(a.x*W,a.y*H);cx.lineTo(c.x*W,c.y*H);cx.stroke();
+ var p=(ts/900)%1;cx.shadowBlur=0;cx.fillStyle='#fff';cx.fillRect(a.x*W+(c.x-a.x)*W*p-1.5,a.y*H+(c.y-a.y)*H*p-1.5,3,3)});
+cx.shadowBlur=0;
+nodes.forEach(function(n,i){
+ var x=n.x*W,y=n.y*H,sil=n.w<=0.5,c=sil?'#4a5470':col(n.w),r=20+Math.sin(ts/500+n.ph)*1.5;
+ cx.shadowColor=c;cx.shadowBlur=sil?0:16;
+ cx.fillStyle='#07102a';cx.strokeStyle=c;cx.lineWidth=3;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();
+ cx.shadowBlur=0;
+ cx.strokeStyle=c;cx.lineWidth=4;cx.beginPath();cx.arc(x,y,r-6,-1.57,-1.57+6.283*n.w/100);cx.stroke();
+ if(sil){cx.fillStyle='#6a7494';cx.font='700 12px Orbitron';cx.textAlign='center';cx.fillText('···',x,y+4)}
+ if(i===sel){cx.strokeStyle='#fff';cx.lineWidth=2;cx.setLineDash([4,4]);cx.beginPath();cx.arc(x,y,r+8,0,7);cx.stroke();cx.setLineDash([])}
+ for(var d=0;d<3;d++){cx.fillStyle=d<n.deg?'#fff':'#ffffff22';cx.fillRect(x-10+d*8,y+r+5,5,3)}
+});
+fx.forEach(function(f){cx.strokeStyle=f.c;cx.globalAlpha=f.a;cx.lineWidth=3;cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.stroke();f.r+=1.6;f.a-=.025});
+cx.globalAlpha=1;fx=fx.filter(function(f){return f.a>0});
+}
+function col(w){return w<30?'#FF2BD6':w<60?'#00F0FF':'#39FF88'}
+function avg(){var s=0;nodes.forEach(function(n){s+=n.w});return s/N}
+function hud(){
+var sil=nodes.filter(function(n){return n.w<=0.5}).length;silencedEver=Math.max(silencedEver,sil);
+$('hT').textContent=Math.max(0,Math.ceil(DUR-T));$('hK').textContent=tokens;$('hS').textContent=sil;$('barI').style.width=avg()+'%'}
+function loop(ts){
+var dt=Math.min(.05,(ts-(lastTs||ts))/1000);lastTs=ts;
+drawBg();
+if(state==='play'){update(dt);}
+if(state==='play'||state==='event'){draw(ts);hud()}
+requestAnimationFrame(loop);
+}
+var res;
+function finish(){
+state='end';
+var a=avg(),sil=nodes.filter(function(n){return n.w<=0.5}).length;
+var sc=Math.round(a*.7+(N-sil)/N*30);
+var nm,ds;
+if(sc>=80){nm='Farol de la Plaza Común';ds='Tu barrio respira junto. Supiste que la cohesión no se decreta: se visita, se teje y se sostiene cada día.'}
+else if(sc>=60){nm='Tejedora de Hilos Vecinales';ds='Hay calor y hay grietas. Tu barrio resiste porque alguien se atrevió a tocar puertas antes de que se enfriaran.'}
+else if(sc>=40){nm='Cartógrafo de Puentes Frágiles';ds='Mapeaste el barrio y tendiste puentes, pero varios se rompieron. Aún se puede reconstruir: empieza por los más aislados.'}
+else{nm='Vigía del Barrio Silencioso';ds='Viste el silencio crecer. Es una señal valiosa: la soledad no avisa, y por eso hay que mirar antes.'}
+res={nm:nm,sc:sc,sil:sil,b:peakBonds};
+$('rName').textContent=nm;$('rDesc').textContent=ds;
+$('s1').innerHTML=sc+'<small>Cohesión /100</small>';$('s2').innerHTML=sil+'<small>Silenciados</small>';$('s3').innerHTML=visits+'<small>Visitas</small>';
+$('game').classList.add('hide');$('end').classList.remove('hide');window.scrollTo(0,0);
+}
+function begin(){
+init();$('intro').classList.add('hide');$('end').classList.add('hide');$('game').classList.remove('hide');$('ev').classList.add('hide');$('shMsg').textContent='';
+rs();state='play';lastTs=0;
+}
+$('start').onclick=begin;$('again').onclick=begin;
+$('share').onclick=function(){
+var t='🧵 En «Hilos de Barrio» soy «'+res.nm+'» · Cohesión '+res.sc+'/100, '+res.sil+' vecinos silenciados. ¿Sabrías tejer tu barrio? https://www.elcodigodeaya.com';
+if(navigator.share){navigator.share({title:'Hilos de Barrio',text:t}).catch(function(){})}
+else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){$('shMsg').textContent='Texto copiado. ¡Pégalo donde quieras!'},function(){$('shMsg').textContent=t})}
+else{$('shMsg').textContent=t}
+};
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
