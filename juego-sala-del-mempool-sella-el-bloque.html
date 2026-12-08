@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sala del Mempool: Sella el Bloque · El Código de Aya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050A1A;--cy:#00f0ff;--mg:#ff2bd6;--gr:#39ff88;--tx:#dbe8ff;--dim:#7f93b8;--pn:rgba(10,20,45,.78)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:Raleway,sans-serif}
+body{overflow-x:hidden}
+canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:16px 14px 24px;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3{font-family:Orbitron,sans-serif;margin:0;letter-spacing:.04em}
+h1{font-size:clamp(1.6rem,7vw,2.4rem);line-height:1.15;background:linear-gradient(90deg,var(--cy),var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px rgba(0,240,255,.25)}
+.panel{background:var(--pn);border:1px solid rgba(0,240,255,.3);border-radius:16px;padding:18px;box-shadow:0 0 24px rgba(0,240,255,.1),inset 0 0 20px rgba(255,43,214,.05);backdrop-filter:blur(6px);animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.screen{display:none;flex:1;flex-direction:column;gap:14px;justify-content:center}
+.screen.on{display:flex}
+.kicker{font-family:Orbitron;font-size:.7rem;color:var(--gr);letter-spacing:.25em;text-transform:uppercase}
+p{line-height:1.55;margin:.5em 0}
+.btn{font-family:Orbitron,sans-serif;font-weight:700;font-size:1rem;color:#021018;background:linear-gradient(90deg,var(--cy),var(--gr));border:0;border-radius:14px;padding:16px 20px;min-height:56px;width:100%;cursor:pointer;box-shadow:0 0 22px rgba(0,240,255,.45);transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;box-shadow:none}
+.btn.alt{background:transparent;color:var(--cy);border:1.5px solid var(--cy);box-shadow:none}
+.btn.mg{background:linear-gradient(90deg,var(--mg),var(--cy));color:#fff}
+.hud{display:flex;justify-content:space-between;align-items:center;font-family:Orbitron;font-size:.72rem;color:var(--dim);margin-bottom:8px}
+.hud b{color:var(--cy)}
+.chain{display:flex;gap:6px;margin-bottom:10px}
+.chain i{flex:1;height:8px;border-radius:4px;background:#13203f;transition:.4s}
+.chain i.done{background:var(--gr);box-shadow:0 0 10px var(--gr)}
+.chain i.cur{background:var(--cy);box-shadow:0 0 10px var(--cy);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.timer{height:6px;background:#13203f;border-radius:3px;overflow:hidden;margin-bottom:10px}
+.timer div{height:100%;width:100%;background:linear-gradient(90deg,var(--mg),var(--cy));transform-origin:left}
+.gasbox{margin:6px 0 12px}
+.gasbar{height:22px;border-radius:11px;background:#0c1630;border:1px solid rgba(0,240,255,.3);overflow:hidden;position:relative}
+.gasbar div{height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--mg));transition:width .25s}
+.gasbar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Orbitron;font-size:.7rem;color:#fff;text-shadow:0 0 4px #000}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tx{position:relative;text-align:left;font:inherit;color:var(--tx);background:rgba(12,24,52,.85);border:1.5px solid rgba(127,147,184,.35);border-radius:13px;padding:10px 10px 9px;min-height:104px;cursor:pointer;transition:.18s;animation:rise .4s both}
+.tx .ic{font-size:1.4rem}
+.tx .nm{font-family:Orbitron;font-size:.68rem;font-weight:700;margin:2px 0;color:#fff}
+.tx .nt{font-size:.72rem;color:var(--dim);line-height:1.25;min-height:2.5em}
+.tx .st{display:flex;justify-content:space-between;font-family:Orbitron;font-size:.66rem;margin-top:4px}
+.tx .g{color:var(--cy)}.tx .f{color:var(--gr)}
+.tx.sel{border-color:var(--gr);box-shadow:0 0 16px rgba(57,255,136,.5);background:rgba(10,50,40,.7);transform:scale(1.02)}
+.tx.sel::after{content:"✓";position:absolute;top:6px;right:9px;color:var(--gr);font-weight:700}
+.tx.no{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.meter{text-align:center;background:rgba(5,10,26,.6);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 4px}
+.meter b{display:block;font-family:Orbitron;font-size:1.3rem}
+.meter small{font-size:.68rem;color:var(--dim)}
+.c1 b{color:var(--gr)}.c2 b{color:var(--cy)}.c3 b{color:var(--mg)}
+.neg{color:var(--mg)!important}
+.story{border-left:3px solid var(--mg);padding-left:12px;font-size:.92rem}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tagrow span{font-size:.72rem;padding:4px 10px;border:1px solid var(--cy);border-radius:20px;color:var(--cy)}
+.big{font-size:3rem;text-align:center;filter:drop-shadow(0 0 14px var(--cy))}
+.rname{font-size:clamp(1.3rem,6vw,1.9rem);text-align:center;color:var(--cy);text-shadow:0 0 18px var(--cy)}
+footer{position:relative;z-index:1;text-align:center;padding:14px;font-size:.8rem;color:var(--dim)}
+footer a{color:var(--cy);text-decoration:none;margin:0 8px;display:inline-block;padding:6px 2px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--gr);color:#021018;font-weight:700;padding:10px 18px;border-radius:20px;z-index:9;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main>
+ <section class="screen on" id="s-intro">
+  <div class="panel">
+   <div class="kicker">Observatorio · Ethereum Research</div>
+   <h1>Sala del Mempool: Sella el Bloque</h1>
+   <p>Eres la <b>proponente</b> del siguiente bloque. El mempool está lleno y el <b style="color:var(--cy)">gas</b> es limitado: no cabe todo.</p>
+   <p>Elige qué transacciones entran. Las comisiones tientan, pero cada decisión mueve tres medidores: <b style="color:var(--gr)">ingresos</b>, <b style="color:var(--cy)">equidad</b> y <b style="color:var(--mg)">seguridad</b>. Lo que hagas en una época tendrá consecuencias en la siguiente.</p>
+   <p style="color:var(--dim);font-size:.85rem">5 épocas · 25 segundos cada una · toca las tarjetas para incluirlas.</p>
+   <button class="btn" id="go">Entrar en la sala</button>
+  </div>
+ </section>
+
+ <section class="screen" id="s-play">
+  <div class="hud"><span>ÉPOCA <b id="ep">1</b>/5</span><span id="evt">—</span><span>⏱ <b id="tm">25</b>s</span></div>
+  <div class="chain" id="chain"></div>
+  <div class="timer"><div id="tbar"></div></div>
+  <div class="story" id="flav"></div>
+  <div class="gasbox"><div class="gasbar"><div id="gfill"></div><span id="gtxt"></span></div></div>
+  <div class="grid" id="grid"></div>
+  <button class="btn mg" id="seal">Sellar bloque ⛓️</button>
+ </section>
+
+ <section class="screen" id="s-round">
+  <div class="panel">
+   <div class="kicker" id="rk">Bloque sellado</div>
+   <h2 id="rt" style="margin:6px 0">Época</h2>
+   <div class="meters">
+    <div class="meter c1"><b id="rr">0</b><small>Ingresos</small></div>
+    <div class="meter c2"><b id="re">0</b><small>Equidad</small></div>
+    <div class="meter c3"><b id="rs">0</b><small>Seguridad</small></div>
+   </div>
+   <p id="rmsg"></p>
+   <p id="rcons" style="color:var(--gr);font-weight:600"></p>
+   <button class="btn" id="next">Siguiente época</button>
+  </div>
+ </section>
+
+ <section class="screen" id="s-end">
+  <div class="panel">
+   <div class="kicker">Tu perfil de validadora</div>
+   <div class="big" id="eic">⛓️</div>
+   <h2 class="rname" id="ename"></h2>
+   <p id="edesc" style="text-align:center"></p>
+   <div class="meters">
+    <div class="meter c1"><b id="tr">0</b><small>Ingresos</small></div>
+    <div class="meter c2"><b id="te">0</b><small>Equidad</small></div>
+    <div class="meter c3"><b id="ts">0</b><small>Seguridad</small></div>
+   </div>
+   <p id="eextra" style="color:var(--dim);font-size:.85rem;text-align:center"></p>
+   <button class="btn mg" id="share">Compartir mi resultado</button>
+   <div style="height:10px"></div>
+   <button class="btn alt" id="again">Jugar otra vez</button>
+  </div>
+ </section>
+</main>
+<footer>
+ <a href="https://www.elcodigodeaya.com" target="_blank" rel="noopener">elcodigodeaya.com</a>·
+ <a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener">Instagram</a>·
+ <a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener">YouTube</a>
+ <div style="margin-top:4px">Un juego de El Código de Aya · Blanca Suárez Álvarez</div>
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+// ---------- fondo ----------
+var cv=document.getElementById('bg'),cx=cv.getContext('2d'),W,H,P=[],T=0;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;P=[];for(var i=0;i<46;i++)P.push({x:Math.random()*W,y:Math.random()*H,v:.2+Math.random()*.6,c:['#00f0ff','#ff2bd6','#39ff88'][i%3],s:1+Math.random()*2})}
+addEventListener('resize',rs);rs();
+function draw(){T++;cx.clearRect(0,0,W,H);cx.strokeStyle='rgba(0,240,255,.07)';cx.lineWidth=1;var g=44,o=(T*.3)%g;
+ for(var x=-g+o;x<W;x+=g){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+ for(var y=-g+o;y<H;y+=g){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+ P.forEach(function(p){p.y-=p.v;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}cx.fillStyle=p.c;cx.globalAlpha=.7;cx.fillRect(p.x,p.y,p.s,p.s*3)});cx.globalAlpha=1;
+ requestAnimationFrame(draw)}
+draw();
+
+// ---------- datos ----------
+var TPL=[
+{k:'tr',ic:'💸',n:'Transferencia',nt:'Alguien paga el alquiler.',g:[2,3],f:[1,2],e:2,s:0},
+{k:'sw',ic:'🔄',n:'Swap DeFi',nt:'Intercambio normal en un DEX.',g:[3,5],f:[3,5],e:1,s:0},
+{k:'mev',ic:'🥪',n:'Sándwich MEV',nt:'Rodea la orden de otro usuario. Paga muy bien.',g:[3,4],f:[7,10],e:-3,s:-1},
+{k:'sp',ic:'🗑️',n:'Spam masivo',nt:'Miles de tokens basura.',g:[5,7],f:[2,4],e:-1,s:-2},
+{k:'ru',ic:'📦',n:'Lote de rollup',nt:'Comprime miles de pagos en datos (blobs).',g:[6,8],f:[6,9],e:2,s:1,r:1},
+{k:'fp',ic:'🛡️',n:'Prueba de fraude',nt:'Denuncia un estado inválido. Casi no paga.',g:[3,4],f:[0,1],e:0,s:4},
+{k:'on',ic:'🤝',n:'Donación ONG',nt:'Ayuda urgente, comisión mínima.',g:[2,2],f:[1,1],e:3,s:0},
+{k:'st',ic:'🔒',n:'Salida de staking',nt:'Una validadora retira su ETH.',g:[3,4],f:[2,3],e:1,s:1}
+];
+var EP=[
+{t:'Calma en la red',fl:'Mempool tranquilo. Un buen momento para decidir con estilo.',lim:16},
+{t:'Pico de NFT',fl:'Un lanzamiento viral inunda la cola. Las comisiones se disparan.',lim:14},
+{t:'Rumor de reorg',fl:'Circulan rumores de ataque. La red necesita vigilantes.',lim:16},
+{t:'Congestión',fl:'Pocos huecos de gas y mucha presión. Cada unidad cuenta.',lim:12},
+{t:'Gran final',fl:'Última época. Lo sembrado hasta ahora decide el rumbo de la cadena.',lim:17}
+];
+var $=function(i){return document.getElementById(i)};
+var ri=function(a){return a[0]+Math.floor(Math.random()*(a[1]-a[0]+1))};
+var st,txs,sel,limit,timer,tleft,t0;
+
+function show(id){['s-intro','s-play','s-round','s-end'].forEach(function(s){$(s).classList.toggle('on',s===id)});scrollTo(0,0)}
+function mk(key){var t=TPL.filter(function(x){return x.k===key})[0];return{t:t,g:ri(t.g),f:ri(t.f)}}
+function build(){
+ var keys=['mev','fp','ru','tr','on'],pool=['tr','sw','sw','sp','st','mev','on','ru','fp'];
+ while(keys.length<9)keys.push(pool[Math.floor(Math.random()*pool.length)]);
+ for(var i=keys.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=keys[i];keys[i]=keys[j];keys[j]=x}
+ return keys.map(mk)}
+function start(){st={r:0,rev:0,eq:0,se:0,ru:0,mev:0,fp:0,bonus:0};round()}
+function round(){
+ var e=EP[st.r];limit=Math.max(8,e.lim+st.bonus);st.bonus=0;txs=build();sel=[];
+ $('ep').textContent=st.r+1;$('evt').textContent=e.t;$('flav').textContent=e.fl+(limit!==e.lim?' (Límite de gas ajustado: '+limit+')':'');
+ var c='';for(var i=0;i<5;i++)c+='<i class="'+(i<st.r?'done':i===st.r?'cur':'')+'"></i>';$('chain').innerHTML=c;
+ var h='';txs.forEach(function(x,i){h+='<button class="tx" style="animation-delay:'+i*40+'ms" data-i="'+i+'"><div class="ic">'+x.t.ic+'</div><div class="nm">'+x.t.n+'</div><div class="nt">'+x.t.nt+'</div><div class="st"><span class="g">⛽ '+x.g+'</span><span class="f">Ξ '+x.f+'</span></div></button>'});
+ $('grid').innerHTML=h;upd();show('s-play');
+ tleft=25;t0=Date.now();clearInterval(timer);
+ timer=setInterval(function(){var el=(Date.now()-t0)/1000;tleft=Math.max(0,25-el);$('tm').textContent=Math.ceil(tleft);$('tbar').style.transform='scaleX('+(tleft/25)+')';if(tleft<=0)seal()},100)}
+function used(){return sel.reduce(function(a,i){return a+txs[i].g},0)}
+function upd(){var u=used();$('gfill').style.width=Math.min(100,u/limit*100)+'%';$('gtxt').textContent='GAS '+u+' / '+limit;
+ [].forEach.call(document.querySelectorAll('.tx'),function(b){b.classList.toggle('sel',sel.indexOf(+b.dataset.i)>-1)})}
+$('grid').addEventListener('click',function(ev){var b=ev.target.closest('.tx');if(!b)return;var i=+b.dataset.i,k=sel.indexOf(i);
+ if(k>-1)sel.splice(k,1);
+ else if(used()+txs[i].g<=limit)sel.push(i);
+ else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');if(navigator.vibrate)navigator.vibrate(40)}
+ upd()});
+function seal(){clearInterval(timer);if(!$('s-play').classList.contains('on'))return;
+ var R=0,E=0,S=0,m=0,fp=0,ru=0;
+ sel.forEach(function(i){var x=txs[i];R+=x.f;E+=x.t.e;S+=x.t.s;if(x.t.k==='mev')m++;if(x.t.k==='fp')fp++;if(x.t.r)ru++});
+ // equidad: penaliza dejar fuera donaciones/transferencias
+ var omit=0;txs.forEach(function(x,i){if((x.t.k==='on'||x.t.k==='tr')&&sel.indexOf(i)<0)omit++});
+ E-=omit;
+ st.rev+=R;st.eq+=E;st.se+=S;st.mev+=m;st.fp+=fp;st.ru+=ru;
+ var msg,cons='';
+ if(!sel.length)msg='Bloque vacío: nadie cobra, nadie confía. La cadena sigue, pero tú no has dejado huella.';
+ else if(m>0&&S<0)msg='Los sándwiches llenaron tu cartera, pero los usuarios pagaron el precio. La comunidad lo notó.';
+ else if(fp>0)msg='Tu bloque incluyó pruebas de fraude: la red duerme un poco más tranquila.';
+ else if(E>=6)msg='Un bloque generoso: gente real, pagos reales. La neutralidad se nota.';
+ else msg='Bloque sellado y propagado. Los validadores lo atestiguan sin objeciones.';
+ if(omit>1)msg+=' Dejaste fuera '+omit+' pagos corrientes: eso es censura por omisión.';
+ if(S<0){st.bonus=-2;cons='⚠ Consecuencia: la red queda frágil. −2 de gas en la próxima época.'}
+ else if(E>=6){st.bonus=2;cons='✨ Consecuencia: la confianza atrae nodos. +2 de gas en la próxima época.'}
+ else cons='La siguiente época arranca sin cambios.';
+ $('rt').textContent='Época '+(st.r+1)+' · '+EP[st.r].t;
+ setm('rr',R);setm('re',E);setm('rs',S);$('rmsg').textContent=msg;$('rcons').textContent=st.r<4?cons:'';
+ $('next').textContent=st.r<4?'Siguiente época':'Ver mi perfil';show('s-round')}
+function setm(id,v){var e=$(id);e.textContent=(v>0?'+':'')+v;e.classList.toggle('neg',v<0)}
+$('seal').onclick=seal;
+$('next').onclick=function(){if(st.r<4){st.r++;round()}else end()};
+
+// ---------- final ----------
+var res;
+function end(){
+ var r=Math.min(1,st.rev/70),e=Math.max(0,Math.min(1,st.eq/22)),s=Math.max(0,Math.min(1,(st.se+4)/12));
+ var o;
+ if(st.mev>=3&&r>.6&&e<.4)o={n:'Sombra del Mempool',ic:'🕶️',d:'Ves el valor antes que nadie y lo extraes. Eres rápida, brillante y peligrosa: la red te necesita auditada.'};
+ else if(s>=.6&&s>=e)o={n:'Centinela del Fraude',ic:'🛡️',d:'Sacrificas comisiones para que el sistema sea verificable. Tu vigilancia es la razón por la que otros confían.'};
+ else if(e>=.65)o={n:'Guardiana de la Neutralidad',ic:'⚖️',d:'Tu bloque es de todos: nadie censurado, nadie explotado. Ethereum con alma pública.'};
+ else if(st.ru>=4)o={n:'Alquimista de Rollups',ic:'📦',d:'Comprimes el mundo en datos y lo escalas. Tu apuesta: crecer sin traicionar la base.'};
+ else if(r>.55&&e>.4&&s>.4)o={n:'Arquitecta del Consenso',ic:'🧭',d:'Equilibras ingresos, equidad y seguridad como quien teje una red viva. Pura ingeniería de propósito.'};
+ else o={n:'Nodo Errante de Éter',ic:'🌌',d:'Aún exploras tu estilo en la cadena. Cada bloque te revela algo de lo que valoras.'};
+ res=o;$('eic').textContent=o.ic;$('ename').textContent=o.n;$('edesc').textContent=o.d;
+ setm('tr',st.rev);setm('te',st.eq);setm('ts',st.se);
+ $('eextra').textContent='Sándwiches MEV incluidos: '+st.mev+' · Pruebas de fraude: '+st.fp+' · Lotes de rollup: '+st.ru;
+ show('s-end')}
+function toast(t){var x=$('toast');x.textContent=t;x.classList.add('on');setTimeout(function(){x.classList.remove('on')},2200)}
+$('share').onclick=function(){
+ var txt='⛓️ En la Sala del Mempool soy «'+res.n+'» — Ingresos '+st.rev+' · Equidad '+st.eq+' · Seguridad '+st.se+'. ¿Qué validadora eres tú? https://www.elcodigodeaya.com';
+ if(navigator.share){navigator.share({title:'Sala del Mempool',text:txt}).catch(function(){})}
+ else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('Texto copiado')},function(){toast('No se pudo copiar')})}
+ else{var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Texto copiado')}catch(e){toast('No se pudo copiar')}document.body.removeChild(a)}};
+$('go').onclick=start;$('again').onclick=start;
+})();
+</script>
+</body>
+</html>
