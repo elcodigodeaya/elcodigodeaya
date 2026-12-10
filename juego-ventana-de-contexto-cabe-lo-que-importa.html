@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ventana de Contexto: Cabe lo que importa · El Código de Aya</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:#050A1A;color:#dff;font-family:'Raleway',sans-serif;overflow:hidden}
+canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#app{position:relative;z-index:1;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column}
+h1,h2,.orb{font-family:'Orbitron',sans-serif}
+.screen{display:none;flex:1;flex-direction:column;padding:18px;overflow:auto}
+.screen.on{display:flex}
+#intro,#end{justify-content:center;text-align:center;gap:14px}
+h1{font-size:clamp(26px,8vw,40px);margin:0;line-height:1.1;color:#0ff;text-shadow:0 0 18px #0ff8,0 0 40px #0ff4}
+h1 span{color:#f0f;text-shadow:0 0 18px #f0f8}
+.kicker{font-family:'Orbitron';font-size:11px;letter-spacing:3px;color:#3f9;text-transform:uppercase}
+p{line-height:1.5;margin:0}
+.card{border:1px solid #0ff5;border-radius:14px;padding:12px 14px;background:#0a1630cc;text-align:left;font-size:14px;box-shadow:0 0 20px #0ff1 inset}
+.legend{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:13px}
+.w{padding:6px 10px;border-radius:10px;border:1.5px solid;font-weight:600;font-size:13px}
+.w.ok{border-color:#0ff;color:#0ff;background:#0ff1}
+.w.no{border-color:#667;color:#99a;background:#fff1}
+.w.hal{border-color:#f0f;color:#f9f;border-style:dashed;background:#f0f1}
+button.btn{font-family:'Orbitron';font-weight:700;font-size:16px;letter-spacing:1px;padding:18px 26px;border-radius:14px;border:2px solid #0ff;background:linear-gradient(135deg,#0ff3,#f0f3);color:#fff;cursor:pointer;box-shadow:0 0 22px #0ff6;animation:pulse 2s infinite}
+button.btn.alt{animation:none;border-color:#3f9;box-shadow:0 0 16px #3f96;font-size:14px;padding:14px}
+button.btn:active{transform:scale(.96)}
+@keyframes pulse{50%{box-shadow:0 0 36px #f0f9}}
+#hud{display:flex;align-items:center;gap:10px;padding:10px 14px 4px}
+#topic{font-family:'Orbitron';font-weight:900;font-size:15px;color:#3f9;text-shadow:0 0 10px #3f9;flex:1}
+#timer{font-family:'Orbitron';font-size:15px;color:#f0f}
+#cohw{height:8px;margin:0 14px;border-radius:8px;background:#fff1;overflow:hidden}
+#coh{height:100%;width:100%;background:linear-gradient(90deg,#f0f,#0ff,#3f9);transition:width .3s}
+#field{position:relative;flex:1;margin:8px 14px;border:1px solid #0ff3;border-radius:16px;overflow:hidden;background:#0a163055;touch-action:manipulation}
+.tk{position:absolute;top:0;left:0;padding:11px 14px;border-radius:12px;border:2px solid;font-weight:700;font-size:15px;white-space:nowrap;cursor:pointer;will-change:transform;background:#050A1Acc}
+.tk.ok{border-color:#0ff;color:#0ff;box-shadow:0 0 10px #0ff5}
+.tk.no{border-color:#778;color:#aab}
+.tk.hal{border-color:#f0f;color:#f9f;border-style:dashed;box-shadow:0 0 12px #f0f6;animation:gl .4s infinite}
+@keyframes gl{50%{transform-origin:center;filter:hue-rotate(40deg) blur(.4px)}}
+.pop{position:absolute;font-family:'Orbitron';font-weight:900;font-size:16px;pointer-events:none;animation:up .8s forwards}
+@keyframes up{to{transform:translateY(-40px);opacity:0}}
+#win{margin:0 14px 14px;padding:8px;border:2px solid #3f9;border-radius:14px;background:#3f91;display:flex;gap:6px;align-items:center;box-shadow:0 0 18px #3f93}
+#win .lbl{font-family:'Orbitron';font-size:9px;color:#3f9;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:1px}
+.slot{flex:1;height:48px;border-radius:9px;border:1px dashed #3f96;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center;line-height:1.1;overflow:hidden;padding:2px;font-weight:600}
+.slot.ok{border:1.5px solid #0ff;color:#0ff;background:#0ff2}
+.slot.bad{border:1.5px solid #f0f;color:#f9f;background:#f0f2}
+.slot.new{animation:in .3s}
+@keyframes in{from{transform:scale(.4)}}
+#veil{position:absolute;inset:0;z-index:5;background:#050Ae8;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px}
+#veil.on{display:flex}
+#veil h2{font-size:26px;color:#0ff;margin:0}
+.big{font-family:'Orbitron';font-size:42px;color:#3f9;text-shadow:0 0 20px #3f9}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{border:1px solid #0ff4;border-radius:10px;padding:8px;font-size:12px;background:#0a1630cc}
+.stat b{display:block;font-family:'Orbitron';font-size:20px;color:#0ff}
+#rname{font-size:clamp(24px,7vw,34px);margin:0;color:#f0f;text-shadow:0 0 18px #f0f}
+footer{padding:8px 14px 10px;font-size:11px;text-align:center;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;z-index:2}
+footer a{color:#3f9;text-decoration:none;font-weight:600}
+footer a:hover{text-shadow:0 0 8px #3f9}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="app">
+ <section id="intro" class="screen on">
+  <div class="kicker">Pulso del día · Inteligencia Artificial</div>
+  <h1>Ventana de <span>Contexto</span></h1>
+  <p>Eres la memoria de trabajo de una IA. Solo caben <b>5 ideas</b> a la vez. Cae un torrente de conceptos: guarda los del tema de la fase y deja pasar el resto.</p>
+  <div class="legend">
+   <span class="w ok">relevante: tócalo</span>
+   <span class="w no">ruido: ignóralo</span>
+   <span class="w hal">~alucinación: ¡no te la creas!</span>
+  </div>
+  <div class="card">3 fases de 22 segundos. Al cerrar cada fase se evalúa lo que queda en tu ventana: cada idea buena suma, cada intrusa resta. Lo nuevo empuja a lo antiguo.</div>
+  <button class="btn" id="go">ABRIR VENTANA</button>
+ </section>
+
+ <section id="play" class="screen" style="padding:0;position:relative">
+  <div id="hud"><div id="topic">—</div><div id="timer">22</div></div>
+  <div id="cohw"><div id="coh"></div></div>
+  <div id="field"></div>
+  <div id="win"><div class="lbl">CONTEXTO</div></div>
+  <div id="veil"></div>
+ </section>
+
+ <section id="end" class="screen">
+  <div class="kicker">Tu perfil como modelo</div>
+  <h2 id="rname"></h2>
+  <p id="rdesc"></p>
+  <div class="stats" id="stats"></div>
+  <button class="btn" id="share">COMPARTIR RESULTADO</button>
+  <button class="btn alt" id="again">JUGAR DE NUEVO</button>
+  <p id="msg" style="font-size:12px;color:#3f9;min-height:16px"></p>
+ </section>
+ <footer>
+  <a href="https://www.elcodigodeaya.com" target="_blank" rel="noopener">elcodigodeaya.com</a>
+  <a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener">Instagram</a>
+  <a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener">YouTube</a>
+ </footer>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+/* fondo */
+var cv=$('bg'),cx=cv.getContext('2d'),W,H,pts=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;pts=[];for(var i=0;i<50;i++)pts.push({x:Math.random()*W,y:Math.random()*H,v:.2+Math.random()*.6,c:['#0ff','#f0f','#3f9'][i%3]})}
+rs();addEventListener('resize',rs);
+var gt=0;
+function bg(){gt+=.5;cx.clearRect(0,0,W,H);cx.strokeStyle='rgba(0,255,255,.07)';cx.lineWidth=1;
+ for(var x=-40+(gt%40);x<W;x+=40){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+ for(var y=-40+(gt%40);y<H;y+=40){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+ pts.forEach(function(p){p.y-=p.v;if(p.y<0){p.y=H;p.x=Math.random()*W}cx.fillStyle=p.c;cx.globalAlpha=.7;cx.fillRect(p.x,p.y,2,2)});cx.globalAlpha=1;requestAnimationFrame(bg)}
+bg();
+
+var TOP=[
+ {n:'SALUD',ok:['diagnóstico','radiografía','paciente','ensayo clínico','proteína','fármaco','triaje','historial'],hal:['~cura infalible','~médico sin error','~adiós al cáncer']},
+ {n:'ENERGÍA',ok:['centro de datos','vatios','refrigeración','red eléctrica','nuclear','solar','huella de carbono','agua'],hal:['~energía infinita','~consumo cero','~chip eterno']},
+ {n:'LENGUAJE',ok:['token','prompt','traducción','gramática','contexto','embedding','poema','sintaxis'],hal:['~entiende todo','~nunca miente','~habla como tú']}
+];
+var NOISE=['cookies','anuncio','spam','like','reunión','oferta','meme','captcha','banner','sorteo'];
+var DUR=22,CAP=5;
+var S,field=$('field'),win=$('win'),raf,last,spawnT,tokens;
+function show(id){['intro','play','end'].forEach(function(s){$(s).classList.toggle('on',s===id)})}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function renderWin(newest){
+ var h='<div class="lbl">CONTEXTO</div>';
+ for(var i=0;i<CAP;i++){var it=S.win[i];
+  if(it)h+='<div class="slot '+(it.ok?'ok':'bad')+(newest&&i===S.win.length-1?' new':'')+'">'+it.t+'</div>';
+  else h+='<div class="slot"></div>'}
+ win.innerHTML=h}
+function setCoh(d){S.coh=Math.max(0,Math.min(100,S.coh+d));$('coh').style.width=S.coh+'%'}
+function pop(x,y,t,c){var e=document.createElement('div');e.className='pop';e.textContent=t;e.style.cssText='left:'+x+'px;top:'+y+'px;color:'+c;field.appendChild(e);setTimeout(function(){e.remove()},800)}
+function startGame(){
+ S={ph:0,hit:0,junk:0,hal:0,miss:0,kept:0,wrong:0,coh:100,win:[],t:DUR,run:false};
+ show('play');startPhase()}
+function veil(html,cb,ms){var v=$('veil');v.innerHTML=html;v.classList.add('on');S.run=false;setTimeout(function(){v.classList.remove('on');cb()},ms)}
+function startPhase(){
+ var tp=TOP[S.ph];S.win=[];renderWin();clearTokens();
+ veil('<div class="kicker">Fase '+(S.ph+1)+' de 3</div><h2>Tema: '+tp.n+'</h2><p>Guarda solo lo relevante.<br>Cuidado con lo que empieza por ~</p>',function(){
+  $('topic').textContent='TEMA · '+tp.n;S.t=DUR;S.run=true;spawnT=0;last=performance.now();raf=requestAnimationFrame(loop)},1700)}
+function clearTokens(){tokens=[];field.innerHTML=''}
+function spawn(){
+ var tp=TOP[S.ph],r=Math.random(),k,t;
+ if(r<.45){k='ok';t=pick(tp.ok)}
+ else if(r<.57){k='hal';t=pick(tp.hal)}
+ else{k='no';var o=TOP[(S.ph+1+Math.floor(Math.random()*2))%3];t=Math.random()<.5?pick(NOISE):pick(o.ok)}
+ var e=document.createElement('div');e.className='tk '+k;e.textContent=t;field.appendChild(e);
+ var w=e.offsetWidth,fw=field.clientWidth;
+ var o={e:e,k:k,t:t,x:Math.random()*Math.max(1,fw-w-4)+2,y:-50,v:field.clientHeight/(4.2-S.ph*.4)/1000,dead:false};
+ e.addEventListener('pointerdown',function(ev){ev.preventDefault();tap(o)});
+ tokens.push(o)}
+function tap(o){
+ if(o.dead||!S.run)return;o.dead=true;o.e.remove();
+ var c,txt;
+ if(o.k==='ok'){S.hit++;setCoh(4);c='#0ff';txt='+1'}
+ else if(o.k==='hal'){S.hal++;setCoh(-18);c='#f0f';txt='¡FALSO!';field.classList.add('shake');setTimeout(function(){field.classList.remove('shake')},300)}
+ else{S.junk++;setCoh(-10);c='#f66';txt='ruido'}
+ pop(o.x,o.y,txt,c);
+ S.win.push({t:o.t.replace('~',''),ok:o.k==='ok'});
+ if(S.win.length>CAP)S.win.shift();
+ renderWin(true)}
+function loop(now){
+ if(!S.run)return;var dt=Math.min(50,now-last);last=now;
+ S.t-=dt/1000;spawnT-=dt;
+ if(spawnT<=0){spawn();spawnT=620-S.ph*70+Math.random()*250}
+ var fh=field.clientHeight;
+ tokens.forEach(function(o){if(o.dead)return;o.y+=o.v*dt;o.e.style.transform='translate('+o.x+'px,'+o.y+'px)';
+  if(o.y>fh){o.dead=true;o.e.remove();if(o.k==='ok'){S.miss++;setCoh(-2)}}});
+ tokens=tokens.filter(function(o){return!o.dead});
+ $('timer').textContent=Math.max(0,Math.ceil(S.t));
+ if(S.t<=0){endPhase();return}
+ raf=requestAnimationFrame(loop)}
+function endPhase(){
+ S.run=false;var good=0,bad=0;S.win.forEach(function(i){i.ok?good++:bad++});
+ S.kept+=good;S.wrong+=bad;
+ var last=S.ph>=2;
+ veil('<div class="kicker">Consulta evaluada</div><div class="big">'+good+'/'+CAP+'</div><p>ideas útiles en tu ventana'+(bad?'<br><span style="color:#f9f">'+bad+' intrusa'+(bad>1?'s':'')+' contaminando el contexto</span>':'<br><span style="color:#3f9">contexto limpio</span>')+'</p>',function(){
+  if(last)finish();else{S.ph++;startPhase()}},2200)}
+function finish(){
+ var a=S.hit+S.junk+S.hal,prec=a?S.hit/a:0,cov=S.hit+S.miss?S.hit/(S.hit+S.miss):0;
+ var score=Math.max(0,Math.round(S.kept*60+S.hit*10-S.wrong*40-S.hal*30+S.coh*2));
+ var n,d;
+ if(S.hal>=3){n='El Crédulo Alucinado';d='Tu ventana se llenó de afirmaciones brillantes y falsas. Suenas convincente, pero conviene verificar. Hasta los mejores modelos lo necesitan.'}
+ else if(prec>=.8&&cov>=.6){n='Arquitecta del Contexto';d='Atrapas lo que importa y sueltas el resto sin dudar. Una memoria de trabajo limpia: justo lo que le falta a muchas IA.'}
+ else if(prec>=.8){n='Curador Austero';d='Casi nada impuro entró en tu ventana, aunque dejaste pasar mucho valor. Tu criterio es afilado; ahora, algo más de apetito.'}
+ else if(cov>=.6){n='Esponja de Tokens';d='Absorbes todo lo que roza tu ventana. Cobertura enorme, pero el ruido se coló. Aprender a olvidar también es inteligencia.'}
+ else{n='Navegante del Ruido';d='El torrente fue más rápido que tu filtro. Con práctica, el criterio se entrena: igual que ocurre con un modelo.'}
+ S.name=n;S.score=score;
+ $('rname').textContent=n;$('rdesc').textContent=d;
+ $('stats').innerHTML=[['Puntos',score],['Ideas guardadas',S.hit],['Ruido atrapado',S.junk],['Alucinaciones creídas',S.hal],['Relevantes perdidas',S.miss],['Coherencia final',Math.round(S.coh)+'%']].map(function(x){return '<div class="stat"><b>'+x[1]+'</b>'+x[0]+'</div>'}).join('');
+ $('msg').textContent='';show('end')}
+$('go').onclick=startGame;$('again').onclick=startGame;
+$('share').onclick=function(){
+ var tx='🪟 Ventana de Contexto · El Código de Aya\nSoy «'+S.name+'» ('+S.score+' pts). ¿Qué cabe en tu ventana?\nhttps://www.elcodigodeaya.com';
+ if(navigator.share){navigator.share({title:'Ventana de Contexto',text:tx}).catch(function(){})}
+ else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tx).then(function(){$('msg').textContent='Texto copiado. ¡Pégalo donde quieras!'},function(){$('msg').textContent=tx})}
+ else{$('msg').textContent=tx}};
+})();
+</script>
+</body>
+</html>
