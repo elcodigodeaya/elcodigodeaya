@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Curva del Olvido: Rescata lo Aprendido — El Código de Aya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050A1A;--cy:#00f0ff;--mg:#ff2bd6;--gr:#39ff88;--tx:#dfe9ff;--dim:#8ea0c8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:'Raleway',sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+main,header,footer{position:relative;z-index:1}
+header{text-align:center;padding:18px 12px 4px}
+.brand{font-family:'Orbitron',sans-serif;font-size:.7rem;letter-spacing:.3em;color:var(--cy);opacity:.8}
+h1{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(1.4rem,6vw,2.4rem);margin:6px 0 0;background:linear-gradient(90deg,var(--cy),var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(0,240,255,.35))}
+main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:10px 14px 24px}
+.screen{display:none;animation:in .5s ease both}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.panel{background:rgba(10,20,50,.7);border:1px solid rgba(0,240,255,.3);border-radius:18px;padding:20px;box-shadow:0 0 30px rgba(0,240,255,.08),inset 0 0 30px rgba(255,43,214,.04);backdrop-filter:blur(6px)}
+.panel p{line-height:1.55;margin:.6em 0}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{font-size:.8rem;padding:6px 10px;border-radius:99px;border:1px solid;font-weight:600}
+.c1{color:var(--cy);border-color:var(--cy)}.c2{color:var(--gr);border-color:var(--gr)}.c3{color:var(--mg);border-color:var(--mg)}
+.btn{font-family:'Orbitron',sans-serif;font-weight:700;font-size:1rem;letter-spacing:.08em;color:#031018;background:linear-gradient(90deg,var(--cy),var(--gr));border:0;border-radius:14px;padding:16px 26px;min-height:56px;width:100%;cursor:pointer;box-shadow:0 0 22px rgba(0,240,255,.45);transition:transform .15s,box-shadow .15s;margin-top:10px}
+.btn:active{transform:scale(.97)}
+.btn:hover{box-shadow:0 0 34px rgba(57,255,136,.6)}
+.btn.alt{background:transparent;color:var(--cy);border:1.5px solid var(--cy);box-shadow:none}
+.hud{display:flex;justify-content:space-between;align-items:center;font-family:'Orbitron',sans-serif;font-size:.8rem;gap:10px;margin-bottom:8px}
+.hud b{color:var(--cy)}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--mg),var(--cy));transition:width .1s linear}
+.energy{display:flex;gap:6px;align-items:center;margin-bottom:12px;font-size:.8rem;color:var(--dim)}
+.energy .cell{flex:1;height:14px;border-radius:5px;background:rgba(255,255,255,.07);position:relative;overflow:hidden}
+.energy .cell i{position:absolute;inset:0;width:0;background:var(--gr);box-shadow:0 0 10px var(--gr)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{position:relative;background:rgba(8,16,40,.85);border:1.5px solid var(--cy);border-radius:16px;padding:10px 6px 12px;color:var(--tx);font-family:'Raleway',sans-serif;cursor:pointer;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:visible;transition:border-color .2s,box-shadow .2s,transform .12s}
+.card:active{transform:scale(.95)}
+.card .ring{width:84px;height:84px;position:relative}
+.card svg{width:100%;height:100%;transform:rotate(-90deg)}
+.card circle{fill:none;stroke-width:6;stroke-linecap:round}
+.card .tr{stroke:rgba(255,255,255,.08)}
+.card .em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.9rem}
+.card .nm{font-weight:700;font-size:.82rem;text-align:center}
+.card .st{font-size:.68rem;font-family:'Orbitron',sans-serif;letter-spacing:.06em;min-height:1em}
+.card.safe{--k:var(--cy)}.card.sweet{--k:var(--gr)}.card.danger{--k:var(--mg)}
+.card.safe,.card.sweet,.card.danger{border-color:var(--k);box-shadow:0 0 14px color-mix(in srgb,var(--k) 40%,transparent)}
+.card .pg{stroke:var(--k,var(--cy))}
+.card.sweet{animation:pulse 1s ease-in-out infinite}
+.card.danger{animation:pulse .5s ease-in-out infinite}
+.card .st{color:var(--k)}
+@keyframes pulse{50%{box-shadow:0 0 26px var(--k)}}
+.card.dead{border-color:#333;filter:grayscale(1);opacity:.55;animation:none;box-shadow:none}
+.card.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pop{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-family:'Orbitron',sans-serif;font-size:.72rem;font-weight:700;pointer-events:none;white-space:nowrap;animation:up 1s ease-out forwards;z-index:3}
+@keyframes up{to{transform:translate(-50%,-48px);opacity:0}}
+.hint{text-align:center;color:var(--dim);font-size:.82rem;margin-top:12px}
+.big{font-family:'Orbitron',sans-serif;font-size:clamp(1.3rem,5.5vw,2rem);font-weight:900;color:var(--mg);text-shadow:0 0 18px rgba(255,43,214,.5);margin:6px 0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}
+.stats div{background:rgba(255,255,255,.04);border-radius:12px;padding:10px;text-align:center;font-size:.78rem;color:var(--dim)}
+.stats b{display:block;font-family:'Orbitron',sans-serif;font-size:1.3rem;color:var(--cy)}
+.note{font-size:.8rem;color:var(--dim);min-height:1.2em;text-align:center;margin-top:8px}
+footer{text-align:center;padding:16px 12px 26px;font-size:.82rem;color:var(--dim)}
+footer a{color:var(--cy);text-decoration:none;margin:0 8px;display:inline-block;padding:6px 2px;font-weight:600}
+footer a:hover{color:var(--mg)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<header>
+<div class="brand">EL CÓDIGO DE AYA · EDUCACIÓN</div>
+<h1>CURVA DEL OLVIDO</h1>
+</header>
+<main>
+<section id="s-intro" class="screen on">
+<div class="panel">
+<p>Todo lo que aprendes empieza a <b style="color:var(--mg)">desvanecerse</b> en cuanto lo sueltas. Cada recuerdo tiene un anillo de memoria que se vacía.</p>
+<p>Tócalo para repasarlo. Pero ojo: repasar <b>demasiado pronto</b> apenas sirve; repasar <b>en el punto justo</b> lo hace durar mucho más. Si esperas demasiado, se pierde.</p>
+<div class="legend"><span class="chip c1">Cian · aún fresco</span><span class="chip c2">Verde · ¡ahora!</span><span class="chip c3">Magenta · se apaga</span></div>
+<p style="color:var(--dim);font-size:.88rem">Cada repaso gasta energía mental (se recarga despacio). 3 semanas de estudio, cada una con más conceptos.</p>
+<button class="btn" id="go">EMPEZAR SEMANA 1</button>
+</div>
+</section>
+
+<section id="s-play" class="screen">
+<div class="hud"><span>SEMANA <b id="wk">1</b>/3</span><span>PUNTOS <b id="pts">0</b></span><span><b id="tm">40</b>s</span></div>
+<div class="bar"><i id="tb"></i></div>
+<div class="energy"><span>⚡</span><div class="cell"><i></i></div><div class="cell"><i></i></div><div class="cell"><i></i></div><div class="cell"><i></i></div><div class="cell"><i></i></div></div>
+<div class="grid" id="grid"></div>
+<p class="hint">Toca los conceptos en verde. Un olvidado cuesta 2 de energía recuperarlo.</p>
+</section>
+
+<section id="s-mid" class="screen">
+<div class="panel">
+<div class="hud"><span>FIN DE LA SEMANA <b id="mw"></b></span></div>
+<div class="big" id="mt"></div>
+<div class="stats" id="ms"></div>
+<p id="mm"></p>
+<button class="btn" id="next">SIGUIENTE SEMANA</button>
+</div>
+</section>
+
+<section id="s-end" class="screen">
+<div class="panel" style="text-align:center">
+<div style="font-family:'Orbitron';font-size:.75rem;letter-spacing:.2em;color:var(--cy)">TU PERFIL DE APRENDIZ</div>
+<div style="font-size:2.6rem" id="ei"></div>
+<div class="big" id="en"></div>
+<p id="ed"></p>
+<div class="stats" id="es"></div>
+<button class="btn" id="share">COMPARTIR MI RESULTADO</button>
+<button class="btn alt" id="again">VOLVER A ESTUDIAR</button>
+<div class="note" id="sn"></div>
+</div>
+</section>
+</main>
+<footer>
+<a href="https://www.elcodigodeaya.com" target="_blank" rel="noopener">Web</a>·
+<a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener">Instagram</a>·
+<a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener">YouTube</a>
+<div style="margin-top:6px;font-size:.72rem">© El Código de Aya · Blanca Suárez Álvarez</div>
+</footer>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+// ---------- fondo ----------
+var cv=$('bg'),cx=cv.getContext('2d'),W,H,pts=[],off=0;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;pts=[];for(var i=0;i<50;i++)pts.push({x:Math.random()*W,y:Math.random()*H,v:.15+Math.random()*.5,c:['#00f0ff','#ff2bd6','#39ff88'][i%3],r:Math.random()*1.8+.5})}
+rs();addEventListener('resize',rs);
+function bg(){cx.clearRect(0,0,W,H);cx.strokeStyle='rgba(0,240,255,.07)';cx.lineWidth=1;off=(off+.3)%40;
+for(var x=0;x<W;x+=40){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+for(var y=-40;y<H;y+=40){cx.beginPath();cx.moveTo(0,y+off);cx.lineTo(W,y+off);cx.stroke()}
+pts.forEach(function(p){p.y-=p.v;if(p.y<0){p.y=H;p.x=Math.random()*W}cx.fillStyle=p.c;cx.globalAlpha=.7;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.3);cx.fill()});cx.globalAlpha=1;requestAnimationFrame(bg)}
+bg();
+// ---------- juego ----------
+var CON=[["🧮","Fracciones"],["🧠","Pensar crítico"],["🌱","Fotosíntesis"],["💻","Primer código"],["📜","Imprenta"],["🤝","Empatía"],["🤖","Ética de IA"],["🗣️","Idioma nuevo"],["📐","Geometría"],["🔬","Método científico"],["🎼","Solfeo"],["🌍","Geografía"]];
+var SIZE=[4,6,8],DUR=40,RATE=[1,1.25,1.5],CIRC=2*Math.PI*37;
+var wk,cards,energy,left,run,last,score,roundStart,S,tot;
+function show(id){['intro','play','mid','end'].forEach(function(k){$('s-'+k).classList.toggle('on',k===id)});scrollTo(0,0)}
+function newGame(){score=0;wk=0;tot={perfect:0,early:0,late:0,lost:0,rev:0,smax:0};startWeek()}
+function startWeek(){
+S={perfect:0,early:0,late:0,lost:0};
+var pool=CON.slice().sort(function(){return Math.random()-.5}).slice(0,SIZE[wk]);
+var g=$('grid');g.innerHTML='';cards=pool.map(function(c){
+var b=document.createElement('button');b.className='card';b.type='button';
+b.innerHTML='<div class="ring"><svg viewBox="0 0 84 84"><circle class="tr" cx="42" cy="42" r="37"/><circle class="pg" cx="42" cy="42" r="37" stroke-dasharray="'+CIRC+'"/></svg><div class="em">'+c[0]+'</div></div><div class="nm">'+c[1]+'</div><div class="st"></div>';
+var o={el:b,pg:b.querySelector('.pg'),st:b.querySelector('.st'),r:.65+Math.random()*.35,s:6.5,dead:false,zone:''};
+b.addEventListener('pointerdown',function(e){e.preventDefault();tap(o)});
+g.appendChild(b);return o});
+energy=5;left=DUR;$('wk').textContent=wk+1;$('pts').textContent=score;
+show('play');run=true;last=performance.now();requestAnimationFrame(loop)}
+function pop(o,t,col){var s=document.createElement('span');s.className='pop';s.textContent=t;s.style.color=col;o.el.appendChild(s);setTimeout(function(){s.remove()},1000)}
+function tap(o){
+if(!run)return;
+if(o.dead){if(energy<2){nope(o);return}energy-=2;o.dead=false;o.r=1;o.s=5;o.el.classList.remove('dead');tot.rev++;pop(o,'RECUPERADO','#00f0ff');return}
+if(energy<1){nope(o);return}
+energy-=1;tot.rev++;
+if(o.r>.8){S.early++;o.s=Math.min(60,o.s*1.1);pop(o,'DEMASIADO PRONTO','#00f0ff')}
+else if(o.r>=.35){S.perfect++;o.s=Math.min(60,o.s*1.9);pop(o,'¡ÓPTIMO! +'+Math.round(o.s*2),'#39ff88');score+=Math.round(o.s*2)}
+else{S.late++;o.s=Math.min(60,o.s*1.35);pop(o,'JUSTO A TIEMPO','#ff2bd6');score+=Math.round(o.s)}
+tot.smax=Math.max(tot.smax,o.s);o.r=1;$('pts').textContent=score}
+function nope(o){o.el.classList.remove('shake');void o.el.offsetWidth;o.el.classList.add('shake');pop(o,'SIN ENERGÍA','#ff2bd6')}
+function loop(t){
+if(!run)return;
+var dt=Math.min(.1,(t-last)/1000);last=t;left-=dt;energy=Math.min(5,energy+dt*.85);
+cards.forEach(function(o){
+if(!o.dead){o.r*=Math.exp(-dt*RATE[wk]/o.s);if(o.r<.12){o.dead=true;S.lost++;o.el.classList.add('dead');pop(o,'OLVIDADO','#ff2bd6')}}
+var z=o.dead?'dead':o.r>.8?'safe':o.r>=.35?'sweet':'danger';
+if(z!==o.zone){o.zone=z;o.el.classList.remove('safe','sweet','danger');if(z!=='dead')o.el.classList.add(z);o.st.textContent=z==='safe'?'FRESCO':z==='sweet'?'¡AHORA!':z==='danger'?'SE APAGA':'OLVIDADO'}
+o.pg.style.strokeDashoffset=CIRC*(1-(o.dead?0:o.r))});
+$('tm').textContent=Math.max(0,Math.ceil(left));$('tb').style.width=Math.max(0,left/DUR*100)+'%';
+var cs=document.querySelectorAll('.energy .cell i');
+for(var i=0;i<5;i++)cs[i].style.width=Math.max(0,Math.min(1,energy-i))*100+'%';
+if(left<=0){endWeek();return}
+requestAnimationFrame(loop)}
+function endWeek(){
+run=false;var bonus=0;cards.forEach(function(o){if(!o.dead)bonus+=Math.round(o.s*o.r*3)});score+=bonus;
+tot.perfect+=S.perfect;tot.early+=S.early;tot.late+=S.late;tot.lost+=S.lost;
+if(wk===2){finish();return}
+$('mw').textContent=wk+1;
+var msgs=[S.lost>1?'El olvido te ha mordido: empieza a vigilar los anillos magenta.':'Buen arranque. El verde es tu aliado.',S.early>S.perfect?'Repasas demasiado pronto: gastas energía sin ganar memoria.':'Tu ritmo de repaso se afina.'];
+$('mt').textContent=['SEMANA SUPERADA','CASI EXPERTA'][wk];
+$('ms').innerHTML=st([['Repasos óptimos',S.perfect],['Demasiado pronto',S.early],['Olvidados',S.lost],['Puntos',score]]);
+$('mm').textContent=msgs[wk]+' La próxima semana habrá '+SIZE[wk+1]+' conceptos y el olvido será más rápido.';
+$('next').textContent='SEMANA '+(wk+2)+' →';show('mid')}
+function st(a){return a.map(function(x){return '<div><b>'+x[1]+'</b>'+x[0]+'</div>'}).join('')}
+var P,txt;
+function finish(){
+var rev=Math.max(1,tot.rev),pr=tot.perfect/rev,er=tot.early/rev;
+if(tot.lost>=6)P=['🌊','Navegante de las Mareas','Aprendes a oleadas: lo que no repasas se lo lleva la corriente. Tu fuerza es la curiosidad; tu reto, volver antes de que se apague. Un recordatorio a tiempo cambia todo.'];
+else if(er>.4)P=['🔁','Guardiana del Repaso Ansioso','Repasas siempre, pero demasiado pronto. Tu constancia es admirable; confía más en tu memoria y deja respirar el olvido: ahí es donde se fija lo aprendido.'];
+else if(pr>=.6&&tot.lost<=2)P=['🧬','Arquitecta de la Memoria Larga','Intuyes el momento exacto en que un recuerdo pide ayuda. Construyes conocimiento que dura meses, no horas. Eso es aprender de verdad.'];
+else P=['🌌','Jardinera de Constelaciones','Cuidas muchos recuerdos a la vez y los dejas brillar. Tu equilibrio entre repasar y soltar es humano y sostenible: sigue afinando el punto justo.'];
+$('ei').textContent=P[0];$('en').textContent=P[1];$('ed').textContent=P[2];
+$('es').innerHTML=st([['Puntos',score],['Repasos óptimos',tot.perfect],['Demasiado pronto',tot.early],['Olvidados',tot.lost]]);
+txt='🧬 Curva del Olvido (El Código de Aya): soy «'+P[1]+'» con '+score+' puntos. ¿Repasas en el momento justo? https://www.elcodigodeaya.com';
+$('sn').textContent='';show('end')}
+$('go').onclick=newGame;
+$('next').onclick=function(){wk++;startWeek()};
+$('again').onclick=newGame;
+$('share').onclick=function(){
+if(navigator.share){navigator.share({title:'Curva del Olvido',text:txt,url:'https://www.elcodigodeaya.com'}).catch(function(){})}
+else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){$('sn').textContent='Texto copiado. ¡Pégalo donde quieras!'},function(){$('sn').textContent=txt})}
+else $('sn').textContent=txt};
+document.addEventListener('visibilitychange',function(){last=performance.now()});
+})();
+</script>
+</body>
+</html>
