@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tokamak: Mantén el Plasma · El Código de Aya</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--c:#00f0ff;--m:#ff2bd6;--g:#39ff88;--bg:#050A1A}
+html,body{margin:0;height:100%;background:var(--bg);color:#dff6ff;font-family:'Raleway',sans-serif;overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#app{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:14px 14px 0;max-width:640px;margin:0 auto}
+h1,h2,h3,.orb{font-family:'Orbitron',sans-serif}
+h1{font-size:clamp(26px,8vw,44px);margin:6px 0;line-height:1.1;letter-spacing:1px;background:linear-gradient(90deg,var(--c),var(--m));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{from{filter:drop-shadow(0 0 4px #00f0ff88)}to{filter:drop-shadow(0 0 14px #ff2bd699)}}
+h2{font-size:20px;margin:6px 0;color:var(--c)}
+.screen{display:none;width:100%;flex:1;flex-direction:column;align-items:center;animation:in .5s ease}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(160deg,#0b1730cc,#0a1128cc);border:1px solid #00f0ff44;border-radius:16px;padding:16px;margin:10px 0;width:100%;box-shadow:0 0 22px #00f0ff18,inset 0 0 18px #00f0ff0a;backdrop-filter:blur(4px)}
+.card p{margin:8px 0;line-height:1.5;font-size:15.5px}
+.kicker{font-family:'Orbitron';font-size:11px;letter-spacing:3px;color:var(--g);text-transform:uppercase;margin-top:10px}
+button{font-family:'Orbitron',sans-serif;font-weight:700;font-size:15px;letter-spacing:1px;color:#031018;background:linear-gradient(90deg,var(--c),var(--g));border:0;border-radius:14px;padding:16px 22px;min-height:54px;width:100%;cursor:pointer;box-shadow:0 0 18px #00f0ff77;transition:transform .15s,box-shadow .15s}
+button:active{transform:scale(.97)}
+button:hover{box-shadow:0 0 28px #39ff88aa}
+button.alt{background:transparent;color:var(--m);border:2px solid var(--m);box-shadow:0 0 14px #ff2bd655}
+.opt{background:#0b1730;color:#dff6ff;border:1.5px solid var(--c);text-align:left;font-family:'Raleway';font-weight:600;letter-spacing:0;font-size:15px;padding:14px;margin:6px 0;box-shadow:0 0 12px #00f0ff33}
+.opt b{font-family:'Orbitron';color:var(--c);display:block;font-size:14px;margin-bottom:4px}
+.opt i{color:var(--m);font-style:normal;font-size:13.5px;display:block;margin-top:4px}
+.opt:nth-child(even){border-color:var(--m)}
+.opt:nth-child(even) b{color:var(--m)}
+#hud{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.m{font-size:10px;font-family:'Orbitron';letter-spacing:1px;color:#8fb7c8}
+.bar{height:10px;border-radius:6px;background:#10203d;overflow:hidden;margin-top:3px;border:1px solid #00f0ff33}
+.bar>div{height:100%;width:0;transition:width .12s}
+#be{background:linear-gradient(90deg,var(--c),var(--g))}
+#bi{background:linear-gradient(90deg,var(--m),var(--c))}
+#bc{background:linear-gradient(90deg,var(--g),#ffd13b,#ff3b5c)}
+#stage{position:relative;width:100%;aspect-ratio:1/1;max-height:62vh;margin:10px auto;touch-action:none}
+#cv{width:100%;height:100%;border-radius:50%;touch-action:none;display:block;cursor:crosshair}
+#tip{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:13px;color:#9fe;pointer-events:none;transition:opacity .6s}
+#tmr{font-family:'Orbitron';font-size:13px;color:var(--c);margin-top:2px}
+#alert{height:20px;font-family:'Orbitron';font-size:12px;color:var(--m);letter-spacing:2px}
+.big{font-family:'Orbitron';font-weight:900;font-size:clamp(24px,7.5vw,38px);text-align:center;margin:8px 0;color:var(--g);text-shadow:0 0 16px #39ff8888}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.stat{background:#0b1730;border:1px solid #00f0ff33;border-radius:12px;padding:10px;text-align:center}
+.stat b{font-family:'Orbitron';font-size:22px;color:var(--c);display:block}
+.stat span{font-size:12px;color:#8fb7c8}
+#msg{min-height:20px;font-size:13px;color:var(--g);text-align:center;margin-top:6px}
+footer{width:100%;margin-top:auto;padding:22px 0 26px;text-align:center;font-size:13px}
+footer a{color:var(--c);text-decoration:none;margin:0 8px;display:inline-block;padding:6px 2px;border-bottom:1px solid #00f0ff55}
+footer a:hover{color:var(--m)}
+footer div{color:#6d8fa1;margin-top:8px;font-size:12px}
+.gap{height:8px}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="app">
+
+<section class="screen on" id="s-intro">
+  <div class="kicker">Pulso del día · Tecnología</div>
+  <h1>TOKAMAK<br>Mantén el Plasma</h1>
+  <div class="card">
+    <p>Dentro de la cámara late una <b style="color:var(--m)">estrella en miniatura</b>: plasma a millones de grados que solo desea escapar. Tu trabajo es contenerla.</p>
+    <p><b style="color:var(--c)">Mantén el dedo (o el ratón) pulsado</b> y los imanes atraerán el plasma hacia ti. Cerca del centro produce energía; cerca de la pared, daña el reactor.</p>
+    <p>Pero los imanes se <b style="color:var(--g)">sobrecalientan</b>: suelta a tiempo. Entre pruebas decidirás qué tecnología instalar… y cada mejora tiene un precio.</p>
+  </div>
+  <button id="go">ENCENDER EL REACTOR</button>
+  <div class="gap"></div>
+</section>
+
+<section class="screen" id="s-play">
+  <div id="hud">
+    <div><div class="m">ENERGÍA</div><div class="bar"><div id="be"></div></div></div>
+    <div><div class="m">INTEGRIDAD</div><div class="bar"><div id="bi"></div></div></div>
+    <div><div class="m">BOBINAS</div><div class="bar"><div id="bc"></div></div></div>
+  </div>
+  <div id="tmr">PRUEBA 1/3</div>
+  <div id="stage"><canvas id="cv"></canvas><div id="tip">Mantén pulsado para atraer el plasma</div></div>
+  <div id="alert"></div>
+</section>
+
+<section class="screen" id="s-break">
+  <div class="kicker" id="bk">Pausa de mantenimiento</div>
+  <h2 id="bt">Elige una mejora</h2>
+  <div class="card"><p id="bsum"></p></div>
+  <div id="opts" style="width:100%"></div>
+</section>
+
+<section class="screen" id="s-end">
+  <div class="kicker" id="ek">Informe final del reactor</div>
+  <div class="big" id="ename"></div>
+  <div class="card"><p id="edesc" style="text-align:center"></p></div>
+  <div class="stats">
+    <div class="stat"><b id="x1"></b><span>Energía limpia</span></div>
+    <div class="stat"><b id="x2"></b><span>Integridad</span></div>
+    <div class="stat"><b id="x3"></b><span>Estabilidad en el núcleo</span></div>
+    <div class="stat"><b id="x4"></b><span>Estilo de ingeniería</span></div>
+  </div>
+  <div class="gap"></div>
+  <button id="share">COMPARTIR MI RESULTADO</button>
+  <div class="gap"></div>
+  <button class="alt" id="again">VOLVER A INTENTARLO</button>
+  <div id="msg"></div>
+</section>
+
+<footer>
+  <a href="https://www.elcodigodeaya.com" target="_blank" rel="noopener">elcodigodeaya.com</a>
+  <a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener">Instagram</a>
+  <a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener">YouTube</a>
+  <div>El Código de Aya · Blanca Suárez Álvarez</div>
+</footer>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)};
+
+/* ---------- Fondo: rejilla y partículas ---------- */
+const bg=$('bg'),bx=bg.getContext('2d');let BW,BH,parts=[];
+function rb(){const d=window.devicePixelRatio||1;BW=bg.width=innerWidth*d;BH=bg.height=innerHeight*d;bx.setTransform(1,0,0,1,0,0);bx.scale(d,d);BW/=d;BH/=d;
+parts=Array.from({length:50},()=>({x:Math.random()*BW,y:Math.random()*BH,r:Math.random()*1.8+.4,v:Math.random()*.3+.08,c:['#00f0ff','#ff2bd6','#39ff88'][Math.random()*3|0]}))}
+addEventListener('resize',rb);rb();
+function drawBg(t){
+  bx.clearRect(0,0,BW,BH);bx.fillStyle='#050A1A';bx.fillRect(0,0,BW,BH);
+  const hz=BH*.55;bx.lineWidth=1;bx.strokeStyle='rgba(0,240,255,.13)';
+  for(let i=-12;i<=12;i++){bx.beginPath();bx.moveTo(BW/2+i*20,hz);bx.lineTo(BW/2+i*BW/6,BH);bx.stroke()}
+  const off=(t/40)%1;
+  for(let i=0;i<14;i++){const k=(i+off)/14,y=hz+(BH-hz)*k*k;bx.strokeStyle='rgba(255,43,214,'+(.04+.16*k)+')';bx.beginPath();bx.moveTo(0,y);bx.lineTo(BW,y);bx.stroke()}
+  parts.forEach(p=>{p.y-=p.v;if(p.y<0){p.y=BH;p.x=Math.random()*BW}bx.globalAlpha=.55;bx.fillStyle=p.c;bx.beginPath();bx.arc(p.x,p.y,p.r,0,6.3);bx.fill()});
+  bx.globalAlpha=1;
+}
+
+/* ---------- Estado ---------- */
+const ROUNDS=3,DUR=25,TURB=[1,1.55,2.1];
+let S,run=false,last=0;
+function reset(){S={r:0,t:0,energy:0,integ:100,coil:0,hot:false,pull:1,heat:1,wall:1,gain:1,predict:false,risk:0,core:0,tot:0,p:{x:.5,y:.2},v:{x:0,y:0},ph:[Math.random()*6,Math.random()*6,Math.random()*6,Math.random()*6],kick:1.5,flash:0,trail:[],picks:[]}}
+const UP=[
+ [{n:'Imanes de alta temperatura',d:'Atracción +35%.',c:'Las bobinas se calientan un 45% más rápido.',f:s=>{s.pull*=1.35;s.heat*=1.45;s.risk++}},
+  {n:'Refrigeración criogénica',d:'Las bobinas se calientan un 40% más despacio.',c:'La atracción es la misma: sigue exigiendo precisión.',f:s=>{s.heat*=.6}}],
+ [{n:'Predicción con IA',d:'Muestra la trayectoria futura del plasma.',c:'El centro de datos consume energía: −15% de producción.',f:s=>{s.predict=true;s.gain*=.85;s.risk--}},
+  {n:'Blindaje de litio',d:'El daño por tocar la pared se reduce a la mitad y recuperas 20% de integridad.',c:'Peso extra: la atracción baja un 12%.',f:s=>{s.wall*=.5;s.integ=Math.min(100,s.integ+20);s.pull*=.88}}]
+];
+
+/* ---------- Canvas de juego ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let W=300,CX=150,CY=150,R=140,ptr=null;
+function rs(){const d=window.devicePixelRatio||1,b=cv.getBoundingClientRect();W=b.width;cv.width=b.width*d;cv.height=b.height*d;cx.setTransform(d,0,0,d,0,0);CX=W/2;CY=b.height/2;R=W*.46}
+addEventListener('resize',rs);
+function setP(e){const b=cv.getBoundingClientRect();ptr={x:(e.clientX-b.left-b.width/2)/R,y:(e.clientY-b.top-b.height/2)/R}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}setP(e);$('tip').style.opacity=0});
+cv.addEventListener('pointermove',e=>{if(ptr)setP(e)});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{ptr=null}));
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+
+function startRound(){
+  S.t=0;S.p={x:(Math.random()-.5)*.5,y:(Math.random()-.5)*.5};S.v={x:0,y:0};S.coil=0;S.hot=false;S.trail=[];S.kick=1.2;ptr=null;
+  $('tmr').textContent='PRUEBA '+(S.r+1)+'/'+ROUNDS;$('tip').style.opacity=S.r?0:1;
+  show('s-play');rs();run=true;last=performance.now();
+}
+function accel(p,t,tb){return{x:.9*p.x+tb*.8*Math.sin(t*1.7+S.ph[0])+tb*.4*Math.sin(t*3.1+S.ph[1]),y:.9*p.y+tb*.8*Math.sin(t*2.1+S.ph[2])+tb*.4*Math.sin(t*2.9+S.ph[3])}}
+function step(dt){
+  const tb=TURB[S.r];S.t+=dt;S.tot+=dt;
+  S.kick-=dt;if(S.kick<=0){S.kick=1.2+Math.random()*1.6;const a=Math.random()*6.28;S.v.x+=Math.cos(a)*.55*tb;S.v.y+=Math.sin(a)*.55*tb}
+  const a=accel(S.p,S.t,tb);let ax=a.x,ay=a.y;
+  const on=ptr&&!S.hot;
+  if(ptr){S.coil+=(S.hot?10:24)*S.heat*dt}else S.coil-=32*dt;
+  S.coil=Math.max(0,Math.min(100,S.coil));
+  if(S.coil>=100&&!S.hot){S.hot=true;$('alert').textContent='⚠ BOBINAS SOBRECALENTADAS'}
+  if(S.hot&&S.coil<40){S.hot=false;$('alert').textContent=''}
+  if(on){let dx=ptr.x-S.p.x,dy=ptr.y-S.p.y;const l=Math.hypot(dx,dy);if(l>1.2){dx*=1.2/l;dy*=1.2/l}ax+=S.pull*6*dx;ay+=S.pull*6*dy}
+  S.v.x+=ax*dt;S.v.y+=ay*dt;const dm=Math.exp(-1.3*dt);S.v.x*=dm;S.v.y*=dm;
+  const sp=Math.hypot(S.v.x,S.v.y);if(sp>3){S.v.x*=3/sp;S.v.y*=3/sp}
+  S.p.x+=S.v.x*dt;S.p.y+=S.v.y*dt;
+  let d=Math.hypot(S.p.x,S.p.y);
+  if(d>1){S.p.x/=d;S.p.y/=d;const nx=S.p.x,ny=S.p.y,dp=S.v.x*nx+S.v.y*ny;if(dp>0){S.v.x-=1.6*dp*nx;S.v.y-=1.6*dp*ny}d=1}
+  if(d<.55){const g=1.9*(1-d/.55)*S.gain*dt;S.energy=Math.min(100,S.energy+g);S.core+=dt}
+  if(d>.78){const k=(d-.78)/.22;S.integ-=16*S.wall*k*dt;S.flash=Math.min(1,S.flash+dt*4)}else S.flash=Math.max(0,S.flash-dt*3);
+  S.trail.push({x:S.p.x,y:S.p.y});if(S.trail.length>22)S.trail.shift();
+  $('be').style.width=S.energy+'%';$('bi').style.width=Math.max(0,S.integ)+'%';$('bc').style.width=S.coil+'%';
+  if(!S.hot&&S.flash>.4)$('alert').textContent='⚠ CONTACTO CON LA PARED';else if(!S.hot)$('alert').textContent='';
+  if(S.integ<=0){S.integ=0;run=false;setTimeout(finish,700,true)}
+  else if(S.t>=DUR){run=false;S.r++;S.r>=ROUNDS?setTimeout(finish,300,false):setTimeout(toBreak,500)}
+}
+function draw(t){
+  const w=W,h=cv.getBoundingClientRect().height;cx.clearRect(0,0,w,h);
+  // cámara
+  const fl=S?S.flash:0;
+  const gr=cx.createRadialGradient(CX,CY,R*.2,CX,CY,R*1.05);gr.addColorStop(0,'rgba(0,240,255,.05)');gr.addColorStop(1,'rgba(255,43,214,'+(.12+fl*.3)+')');
+  cx.fillStyle=gr;cx.beginPath();cx.arc(CX,CY,R*1.04,0,6.3);cx.fill();
+  cx.lineWidth=4;cx.strokeStyle=fl>.1?'#ff2bd6':'#00f0ff';cx.shadowColor=cx.strokeStyle;cx.shadowBlur=16;cx.beginPath();cx.arc(CX,CY,R*1.02,0,6.3);cx.stroke();cx.shadowBlur=0;
+  cx.lineWidth=1.5;cx.setLineDash([6,8]);cx.strokeStyle='rgba(57,255,136,.6)';cx.beginPath();cx.arc(CX,CY,R*.55,0,6.3);cx.stroke();
+  cx.strokeStyle='rgba(255,43,214,.45)';cx.beginPath();cx.arc(CX,CY,R*.78,0,6.3);cx.stroke();cx.setLineDash([]);
+  // bobinas
+  for(let i=0;i<24;i++){const a=i/24*6.28+t/4000,hot=S&&S.coil/100;cx.fillStyle=hot>.75?'#ff3b5c':hot>.4?'#ffd13b':'#00f0ff';cx.globalAlpha=.5+.5*Math.sin(a*3+t/300)*.5;cx.beginPath();cx.arc(CX+Math.cos(a)*R*1.12,CY+Math.sin(a)*R*1.12,3,0,6.3);cx.fill()}
+  cx.globalAlpha=1;
+  if(!S)return;
+  // predicción
+  if(S.predict&&run){let p={x:S.p.x,y:S.p.y},v={x:S.v.x,y:S.v.y},tt=S.t;cx.fillStyle='#39ff88';
+    for(let i=0;i<14;i++){for(let j=0;j<3;j++){const a=accel(p,tt,TURB[S.r]);v.x+=a.x*.02;v.y+=a.y*.02;v.x*=.974;v.y*=.974;p.x+=v.x*.02;p.y+=v.y*.02;tt+=.02}
+      const d=Math.hypot(p.x,p.y);if(d>1){p.x/=d;p.y/=d}
+      cx.globalAlpha=1-i/16;cx.beginPath();cx.arc(CX+p.x*R,CY+p.y*R,2.4,0,6.3);cx.fill()}cx.globalAlpha=1}
+  // estela
+  S.trail.forEach((q,i)=>{cx.globalAlpha=i/S.trail.length*.4;cx.fillStyle='#ff2bd6';cx.beginPath();cx.arc(CX+q.x*R,CY+q.y*R,R*.05*i/S.trail.length+1,0,6.3);cx.fill()});cx.globalAlpha=1;
+  // imán
+  if(ptr){const mx=CX+ptr.x*R,my=CY+ptr.y*R,col=S.hot?'#ff3b5c':'#39ff88';cx.strokeStyle=col;cx.lineWidth=2;cx.globalAlpha=.7;cx.beginPath();cx.arc(mx,my,14+Math.sin(t/120)*3,0,6.3);cx.stroke();
+    cx.setLineDash([3,5]);cx.beginPath();cx.moveTo(mx,my);cx.lineTo(CX+S.p.x*R,CY+S.p.y*R);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1}
+  // plasma
+  const px=CX+S.p.x*R,py=CY+S.p.y*R,pr=R*.11*(1+.08*Math.sin(t/90));
+  const pg=cx.createRadialGradient(px,py,0,px,py,pr*2.4);pg.addColorStop(0,'#fff');pg.addColorStop(.25,'#ff9cf0');pg.addColorStop(.55,'rgba(255,43,214,.55)');pg.addColorStop(1,'rgba(255,43,214,0)');
+  cx.fillStyle=pg;cx.beginPath();cx.arc(px,py,pr*2.4,0,6.3);cx.fill();
+}
+function loop(t){
+  drawBg(t);
+  if(run){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt)}
+  if($('s-play').classList.contains('on'))draw(t);
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Pausas y fin ---------- */
+function toBreak(){
+  const o=UP[S.r-1],opts=$('opts');opts.innerHTML='';
+  $('bk').textContent='Prueba '+S.r+' completada';
+  $('bt').textContent='Elige una mejora';
+  $('bsum').innerHTML='Energía acumulada: <b style="color:var(--c)">'+Math.round(S.energy)+'%</b> · Integridad: <b style="color:var(--m)">'+Math.round(S.integ)+'%</b>.<br>La próxima prueba será más turbulenta. Solo cabe una mejora.';
+  o.forEach((u,i)=>{const b=document.createElement('button');b.className='opt';b.innerHTML='<b>'+u.n+'</b>'+u.d+'<i>Coste: '+u.c+'</i>';
+    b.onclick=()=>{u.f(S);S.picks.push(u.n);startRound()};opts.appendChild(b)});
+  show('s-break');
+}
+let shareText='';
+function finish(broken){
+  run=false;
+  const en=Math.round(S.energy),ig=Math.round(S.integ),st=Math.round(S.core/Math.max(S.tot,1)*100);
+  const bold=S.risk>0,score=en*.65+ig*.15+st*.2;
+  let tier=score>=62?3:score>=45?2:score>=28?1:0;
+  const N=[['Chispa Fugaz','Chispa Valiente'],['Núcleo Prudente','Núcleo Audaz'],['Estrella Serena','Estrella Indómita'],['Custodia del Sol','Domadora de Soles']];
+  let name=N[tier][bold?1:0];
+  if(N[3][1]==='Domadora de Soles')N[3][1]='Alma del Sol';
+  name=N[tier][bold?1:0];
+  const D=[
+   'El plasma se te escapó más veces de las que lo atrapaste, pero cada chispa dejó datos. La fusión se aprende fallando con método.',
+   'Lograste que el reactor produjera y siguiera en pie. Hay oficio en tus manos; falta afinar el pulso.',
+   'Sentiste el ritmo del caos y lo acompañaste en lugar de pelearte con él. Una estrella pequeña te obedece.',
+   'Contuviste el fuego con calma casi inhumana. Si la energía limpia dependiera de pulsos como el tuyo, el futuro llegaría antes.'];
+  if(broken)name='Chispa Fugaz';
+  $('ename').textContent=name;
+  $('edesc').textContent=(broken?'La pared cedió y el reactor se apagó antes de tiempo. ':'')+D[broken?0:tier]+(bold?' Apostaste por la potencia, aun a riesgo de quemar las bobinas.':' Elegiste la prudencia: menos gloria, más estabilidad.');
+  $('x1').textContent=en+'%';$('x2').textContent=ig+'%';$('x3').textContent=st+'%';$('x4').textContent=bold?'Audaz':'Prudente';
+  shareText='⚛️ En «Tokamak: Mantén el Plasma» soy «'+name+'»: '+en+'% de energía limpia, '+ig+'% de integridad y '+st+'% de estabilidad en el núcleo. ¿Podrás contener tu propia estrella? https://www.elcodigodeaya.com';
+  $('msg').textContent='';show('s-end');
+}
+$('share').onclick=async()=>{
+  const m=$('msg');
+  if(navigator.share){try{await navigator.share({title:'Tokamak: Mantén el Plasma',text:shareText});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(shareText);m.textContent='¡Texto copiado! Pégalo donde quieras.'}
+  catch(e){m.textContent=shareText}
+};
+$('go').onclick=()=>{reset();startRound()};
+$('again').onclick=()=>{reset();startRound()};
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
