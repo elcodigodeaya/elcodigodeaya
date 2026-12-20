@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Pulso de la Multitud: Sigue o Duda · El Código de Aya</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050A1A;--c:#00f0ff;--m:#ff2bd6;--g:#39ff88;--t:#dbe7ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--t);font-family:Raleway,sans-serif}
+body{min-height:100vh;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:0}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 16px 10px;min-height:calc(100vh - 90px);display:flex;flex-direction:column}
+h1,h2,.o{font-family:Orbitron,sans-serif}
+h1{font-size:clamp(26px,8vw,40px);line-height:1.1;margin:8px 0 12px;background:linear-gradient(90deg,var(--c),var(--m));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px #00f0ff33}
+h2{font-size:20px;color:var(--c);margin:4px 0 8px}
+p{line-height:1.5;font-size:16px}
+.card{background:#0a1430cc;border:1px solid #00f0ff44;border-radius:16px;padding:16px;box-shadow:0 0 24px #00f0ff14,inset 0 0 20px #00f0ff0a;backdrop-filter:blur(4px);animation:in .5s ease both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.btn{display:block;width:100%;min-height:56px;margin:10px 0 0;padding:12px 16px;border-radius:14px;border:1.5px solid var(--c);background:#00f0ff14;color:var(--c);font-family:Orbitron,sans-serif;font-weight:700;font-size:15px;letter-spacing:.5px;cursor:pointer;transition:.2s;text-align:center}
+.btn:active{transform:scale(.97);background:#00f0ff30}
+.btn:hover{box-shadow:0 0 18px #00f0ff66}
+.btn.m{border-color:var(--m);color:var(--m);background:#ff2bd614}.btn.m:hover{box-shadow:0 0 18px #ff2bd666}
+.btn.g{border-color:var(--g);color:var(--g);background:#39ff8814}.btn.g:hover{box-shadow:0 0 18px #39ff8866}
+.btn small{display:block;font-family:Raleway;font-weight:600;font-size:12px;color:var(--t);opacity:.75;margin-top:3px;letter-spacing:0}
+.hud{display:flex;justify-content:space-between;align-items:center;font-family:Orbitron;font-size:12px;color:#8fb4ff;margin-bottom:8px}
+.pips span{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--c);margin-left:5px}
+.pips .on{background:var(--c);box-shadow:0 0 8px var(--c)}
+canvas#stage{width:100%;aspect-ratio:4/3;border-radius:14px;border:1px solid #00f0ff55;background:#030715;display:block;touch-action:none}
+.bar{height:6px;background:#10204a;border-radius:3px;margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--m),var(--c));transform-origin:left}
+.big{font-family:Orbitron;font-size:44px;text-align:center;color:var(--c);text-shadow:0 0 20px var(--c);margin:6px 0}
+.track{position:relative;height:46px;margin:14px 6px 8px;touch-action:none;cursor:pointer}
+.track:before{content:"";position:absolute;left:0;right:0;top:21px;height:4px;border-radius:2px;background:linear-gradient(90deg,#10204a,#1b3a80)}
+.knob{position:absolute;top:6px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--bg);border:3px solid var(--c);box-shadow:0 0 16px var(--c)}
+.step{display:flex;gap:10px}.step .btn{margin-top:4px;min-height:48px}
+.line{position:relative;height:120px;margin:10px 8px 28px;border-bottom:2px solid #1b3a80}
+.line .d{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--m);box-shadow:0 0 8px var(--m);animation:pop .5s ease both}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.line .mk{position:absolute;bottom:-2px;width:2px;height:100%;opacity:.9}
+.line .mk b{position:absolute;top:100%;transform:translateX(-50%);font:700 11px Orbitron;white-space:nowrap;margin-top:4px}
+.res{display:flex;justify-content:space-around;text-align:center;font-size:13px;margin:8px 0}
+.res b{display:block;font:700 22px Orbitron}
+.name{font-size:clamp(24px,7vw,34px);text-align:center;margin:8px 0;font-family:Orbitron;font-weight:900;background:linear-gradient(90deg,var(--g),var(--c),var(--m));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hide{display:none}
+footer{position:relative;z-index:1;text-align:center;padding:16px;font-size:13px}
+footer a{color:var(--c);margin:0 8px;text-decoration:none;display:inline-block;padding:6px 2px}
+.ok{color:var(--g)}.bad{color:var(--m)}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main>
+<section id="intro" class="card">
+<div class="o" style="color:var(--m);font-size:12px;letter-spacing:2px">PULSO DEL DÍA · SOCIEDAD</div>
+<h1>Pulso de la Multitud</h1>
+<p>Las multitudes pueden acertar… o equivocarse juntas. En 5 rondas verás un campo de puntos durante un instante. Estima cuántos había, mira dónde se agrupa un enjambre de 25 personas y decide: <b style="color:var(--c)">mantener, promediar o seguir</b>.</p>
+<p style="opacity:.8;font-size:14px">Pista: una multitud muy apretada no siempre es una multitud sabia.</p>
+<button class="btn" id="go">ENTRAR EN LA PLAZA</button>
+</section>
+
+<section id="game" class="hide">
+<div class="hud"><span id="rl">RONDA 1/5</span><span class="pips" id="pips"></span></div>
+<div class="card">
+<div id="p1">
+<canvas id="stage" width="640" height="480"></canvas>
+<div class="bar"><i id="tb"></i></div>
+<p id="msg1" style="text-align:center;margin:0;font-size:14px">Prepárate… memoriza la cantidad de puntos.</p>
+<button class="btn" id="ready">VER LOS PUNTOS</button>
+</div>
+<div id="p2" class="hide">
+<h2>¿Cuántos puntos había?</h2>
+<div class="big" id="gv">100</div>
+<div class="track" id="tr"><div class="knob" id="kn"></div></div>
+<div class="step"><button class="btn" data-s="-5">−5</button><button class="btn" data-s="-1">−1</button><button class="btn" data-s="1">+1</button><button class="btn" data-s="5">+5</button></div>
+<button class="btn g" id="lock">FIJAR MI ESTIMACIÓN</button>
+</div>
+<div id="p3" class="hide">
+<h2>El enjambre opina</h2>
+<div class="line" id="ln"></div>
+<p id="sw" style="text-align:center;margin:0 0 4px;font-size:14px"></p>
+<button class="btn" data-c="keep">MANTENER LA MÍA<small>Confío en mi ojo</small></button>
+<button class="btn g" data-c="mix">PROMEDIAR<small>Mitad yo, mitad enjambre</small></button>
+<button class="btn m" data-c="swarm">SEGUIR AL ENJAMBRE<small>Adopto su mediana</small></button>
+</div>
+<div id="p4" class="hide">
+<h2 id="rt">Revelación</h2>
+<div class="line" id="ln2"></div>
+<div class="res"><div>Real<b id="r1" class="ok"></b></div><div>Tu final<b id="r2" style="color:var(--c)"></b></div><div>Enjambre<b id="r3" style="color:var(--m)"></b></div></div>
+<p id="rx" style="text-align:center;margin:4px 0"></p>
+<button class="btn" id="nx">SIGUIENTE</button>
+</div>
+</div>
+</section>
+
+<section id="end" class="card hide">
+<div class="o" style="color:var(--m);font-size:12px;letter-spacing:2px;text-align:center">TU PERFIL SOCIAL</div>
+<div class="name" id="en"></div>
+<div style="text-align:center;font-size:40px" id="ei"></div>
+<div class="res"><div>Precisión<b id="s1" class="ok"></b></div><div>Conformidad<b id="s2" style="color:var(--m)"></b></div><div>Rebaños esquivados<b id="s3" style="color:var(--c)"></b></div></div>
+<p id="ed"></p>
+<button class="btn g" id="sh">COMPARTIR MI RESULTADO</button>
+<button class="btn" id="again">JUGAR DE NUEVO</button>
+<p id="cp" class="hide" style="text-align:center;color:var(--g);font-size:14px">Texto copiado ✔</p>
+</section>
+</main>
+<footer>
+<a href="https://www.elcodigodeaya.com" target="_blank" rel="noopener">elcodigodeaya.com</a>
+<a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener">Instagram</a>
+<a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener">YouTube</a>
+<div style="opacity:.6;margin-top:6px">El Código de Aya · Blanca Suárez Álvarez</div>
+</footer>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+/* fondo animado */
+var bg=$('bg'),bx=bg.getContext('2d'),W,H,P=[];
+function rs(){W=bg.width=innerWidth;H=bg.height=innerHeight;P=[];for(var i=0;i<60;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,c:['#00f0ff','#ff2bd6','#39ff88'][i%3]})}
+rs();addEventListener('resize',rs);
+var T=0;
+function loop(){T++;bx.clearRect(0,0,W,H);bx.strokeStyle='rgba(0,240,255,.06)';bx.lineWidth=1;var o=T%50;
+for(var x=-o;x<W;x+=50){bx.beginPath();bx.moveTo(x,0);bx.lineTo(x,H);bx.stroke()}
+for(var y=-o;y<H;y+=50){bx.beginPath();bx.moveTo(0,y);bx.lineTo(W,y);bx.stroke()}
+for(var i=0;i<P.length;i++){var p=P[i];p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;bx.fillStyle=p.c;bx.globalAlpha=.6;bx.beginPath();bx.arc(p.x,p.y,1.6,0,6.3);bx.fill();
+for(var j=i+1;j<P.length;j++){var q=P[j],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<90){bx.globalAlpha=(1-d/90)*.18;bx.strokeStyle=p.c;bx.beginPath();bx.moveTo(p.x,p.y);bx.lineTo(q.x,q.y);bx.stroke()}}}
+bx.globalAlpha=1;requestAnimationFrame(loop)}
+loop();
+
+/* juego */
+var R=5,r,truth,guess,final,sw,herd,stats,kinds,dots,raf;
+var MIN=20,MAX=600,LM=Math.log(MIN),LX=Math.log(MAX);
+function show(id){['p1','p2','p3','p4'].forEach(function(k){$(k).classList.toggle('hide',k!==id)})}
+function gauss(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random())}
+function pos(v){return (Math.log(Math.max(MIN,Math.min(MAX,v)))-LM)/(LX-LM)}
+function val(f){return Math.round(Math.exp(LM+f*(LX-LM)))}
+function start(){r=0;stats={err:[],follow:0,mixes:0,herdDodged:0,herdTotal:0,herdFell:0,acc:0};
+kinds=[false,true,false,true,Math.random()<.5].sort(function(){return Math.random()-.5});
+$('intro').classList.add('hide');$('end').classList.add('hide');$('game').classList.remove('hide');round()}
+function pips(){var h='';for(var i=0;i<R;i++)h+='<span class="'+(i<=r?'on':'')+'"></span>';$('pips').innerHTML=h;$('rl').textContent='RONDA '+(r+1)+'/'+R}
+function round(){pips();truth=40+Math.floor(Math.random()*330);herd=kinds[r];
+dots=[];for(var i=0;i<truth;i++)dots.push({x:12+Math.random()*616,y:12+Math.random()*456,p:Math.random()*6});
+var c=$('stage').getContext('2d');c.clearRect(0,0,640,480);c.fillStyle='#030715';c.fillRect(0,0,640,480);
+$('msg1').textContent='Tendrás 1,8 segundos. No hay tiempo de contar: ¡siente la cantidad!';
+$('ready').classList.remove('hide');$('tb').style.transform='scaleX(1)';$('tb').style.transition='none';show('p1')}
+$('ready').onclick=function(){$('ready').classList.add('hide');$('msg1').textContent='¡Mira!';var c=$('stage').getContext('2d'),t0=performance.now(),D=1800;
+$('tb').style.transition='transform 1.8s linear';requestAnimationFrame(function(){$('tb').style.transform='scaleX(0)'});
+(function f(now){var t=now-t0;c.fillStyle='#030715';c.fillRect(0,0,640,480);
+for(var i=0;i<dots.length;i++){var d=dots[i];c.fillStyle=i%7==0?'#ff2bd6':'#00f0ff';c.shadowColor=c.fillStyle;c.shadowBlur=8;c.beginPath();c.arc(d.x,d.y,5+Math.sin(t/200+d.p),0,6.3);c.fill()}
+c.shadowBlur=0;
+if(t<D)raf=requestAnimationFrame(f);else{c.fillStyle='#030715';c.fillRect(0,0,640,480);openGuess()}})(t0)};
+var gval,drag=false;
+function setG(v){gval=Math.max(MIN,Math.min(MAX,Math.round(v)));$('gv').textContent=gval;$('kn').style.left=(pos(gval)*100)+'%'}
+function openGuess(){setG(120);show('p2')}
+function tp(e){var b=$('tr').getBoundingClientRect();var f=(e.clientX-b.left)/b.width;setG(val(Math.max(0,Math.min(1,f))))}
+$('tr').addEventListener('pointerdown',function(e){drag=true;this.setPointerCapture(e.pointerId);tp(e)});
+$('tr').addEventListener('pointermove',function(e){if(drag)tp(e)});
+$('tr').addEventListener('pointerup',function(){drag=false});
+document.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){setG(gval+ +b.dataset.s)}});
+$('lock').onclick=function(){guess=gval;makeSwarm();show('p3')};
+function gen(){var a=[],ctr,sd;
+if(herd){ctr=truth*(Math.random()<.5?.62:1.55);sd=ctr*.05}else{ctr=truth*(1+gauss()*.04);sd=truth*.28}
+for(var i=0;i<25;i++)a.push(Math.max(MIN,Math.min(MAX,ctr+gauss()*sd)));return a}
+function med(a){var s=a.slice().sort(function(x,y){return x-y});return s[12]}
+function makeSwarm(){sw=gen();$('ln').innerHTML='';draw($('ln'),sw,[{v:guess,c:'#00f0ff',l:'TÚ '+guess}],true);
+var m=Math.round(med(sw));$('sw').innerHTML='Mediana del enjambre: <b style="color:var(--m)">'+m+'</b> · tú: <b style="color:var(--c)">'+guess+'</b>'}
+function draw(el,arr,marks,anim){el.innerHTML='';var rows={};
+arr.forEach(function(v,i){var f=pos(v)*100,k=Math.round(f/2.2);rows[k]=(rows[k]||0)+1;var s=document.createElement('span');s.className='d';s.style.left=f+'%';s.style.bottom=(8+(rows[k]-1)*11)+'px';s.style.top='auto';s.style.animationDelay=(i*25)+'ms';el.appendChild(s)});
+marks.forEach(function(m,i){var d=document.createElement('div');d.className='mk';d.style.left=(pos(m.v)*100)+'%';d.style.background=m.c;d.style.boxShadow='0 0 8px '+m.c;d.innerHTML='<b style="color:'+m.c+';margin-top:'+(4+i%2*14)+'px">'+m.l+'</b>';el.appendChild(d)})}
+document.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){
+var m=Math.round(med(sw)),c=b.dataset.c;
+final=c=='keep'?guess:c=='mix'?Math.round((guess+m)/2):m;
+var e=Math.abs(final-truth)/truth;stats.err.push(e);
+stats.acc+=Math.max(0,100-e*220);
+if(c=='swarm')stats.follow++;if(c=='mix')stats.mixes++;
+var fell=false;
+if(herd){stats.herdTotal++;if(c=='keep')stats.herdDodged++;else if(c=='swarm'){stats.herdFell++;fell=true}}
+draw($('ln2'),sw,[{v:truth,c:'#39ff88',l:'REAL '+truth},{v:final,c:'#00f0ff',l:'TÚ '+final}],true);
+$('r1').textContent=truth;$('r2').textContent=final;$('r3').textContent=m;
+var pc=Math.round(e*100);
+$('rt').textContent=herd?'Era un rebaño apretado':'Era una multitud sabia';
+$('rx').innerHTML=(herd?'<span class="bad">El grupo estaba muy junto… y muy equivocado.</span> ':'<span class="ok">El grupo estaba disperso, pero su promedio acertó.</span> ')+'Error final: <b>'+pc+'%</b>.';
+$('nx').textContent=r==R-1?'VER MI PERFIL':'SIGUIENTE RONDA';show('p4')}});
+$('nx').onclick=function(){r++;if(r>=R)finish();else round()};
+var shareTxt='';
+function finish(){$('game').classList.add('hide');$('end').classList.remove('hide');
+var acc=Math.round(stats.acc/R),conf=Math.round((stats.follow+stats.mixes*.5)/R*100);
+var n,ic,d;
+if(acc>=65&&conf<=60&&conf>=20){n='Nodo Sabio';ic='🧠';d='Escuchas al grupo sin entregarle tu criterio. Combinas tu percepción con la de otros y eso es justo lo que hace inteligente a una multitud.'}
+else if(acc>=65){n='Faro Independiente';ic='🗼';d='Tu ojo es tu brújula. Resistes la presión del grupo y aciertas, aunque a veces podrías aprovechar mejor la sabiduría de la diversidad.'}
+else if(conf>60){n='Eco del Coro';ic='📡';d='Cuando el grupo se junta, tú te sumas. Es cómodo y social, pero un consenso apretado puede arrastrar a todos al mismo error.'}
+else{n='Navegante de Niebla';ic='🌫️';d='Dudas de tu ojo y del enjambre a la vez. Equilibrar confianza propia y colectiva es una habilidad que se entrena.'}
+$('en').textContent=n;$('ei').textContent=ic;$('s1').textContent=acc+'%';$('s2').textContent=conf+'%';$('s3').textContent=stats.herdDodged+'/'+stats.herdTotal;
+$('ed').textContent=d+' Dato: la sabiduría colectiva funciona cuando las opiniones son independientes; el consenso temprano y apretado la rompe.';
+shareTxt='🧿 Mi perfil en «Pulso de la Multitud»: '+n+' — precisión '+acc+'%, conformidad '+conf+'%. ¿Sigues al rebaño o dudas? https://www.elcodigodeaya.com'}
+$('sh').onclick=function(){
+if(navigator.share){navigator.share({title:'Pulso de la Multitud',text:shareTxt}).catch(function(){})}
+else{var done=function(){$('cp').classList.remove('hide')};
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(shareTxt).then(done,function(){fb()})}else fb();
+function fb(){var t=document.createElement('textarea');t.value=shareTxt;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(t);done()}}};
+$('again').onclick=function(){$('cp').classList.add('hide');start()};
+$('go').onclick=start;
+})();
+</script>
+</body>
+</html>
