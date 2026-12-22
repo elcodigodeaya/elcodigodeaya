@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Muestreo de Disponibilidad · El Código de Aya</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050A1A;--c:#00F0FF;--m:#FF2BD6;--g:#39FF88;--t:#DCE8FF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--t);font-family:Raleway,sans-serif}
+canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:18px 16px 30px;min-height:100vh;display:flex;flex-direction:column}
+h1,h2{font-family:Orbitron,sans-serif;margin:0}
+h1{font-size:1.65rem;line-height:1.2;color:var(--c);text-shadow:0 0 14px var(--c);text-align:center}
+h2{font-size:1.15rem;color:var(--m);text-shadow:0 0 10px var(--m)}
+.screen{display:none;flex:1;flex-direction:column;gap:14px;animation:in .5s ease}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card{background:rgba(10,20,50,.72);border:1px solid rgba(0,240,255,.35);border-radius:14px;padding:14px;box-shadow:0 0 20px rgba(0,240,255,.12);backdrop-filter:blur(4px)}
+p{margin:.4em 0;line-height:1.5}
+.btn{font-family:Orbitron,sans-serif;font-weight:700;font-size:1rem;min-height:54px;border-radius:12px;border:2px solid var(--c);background:rgba(0,240,255,.1);color:var(--c);padding:12px 16px;cursor:pointer;width:100%;transition:.2s;letter-spacing:.5px}
+.btn:active{transform:scale(.97)}
+.btn:hover{box-shadow:0 0 18px var(--c)}
+.btn.ok{border-color:var(--g);color:var(--g);background:rgba(57,255,136,.1)}
+.btn.ok:hover{box-shadow:0 0 18px var(--g)}
+.btn.no{border-color:var(--m);color:var(--m);background:rgba(255,43,214,.1)}
+.btn.no:hover{box-shadow:0 0 18px var(--m)}
+.row{display:flex;gap:10px}
+.hud{display:flex;justify-content:space-between;font-family:Orbitron,sans-serif;font-size:.78rem;gap:8px}
+.hud span b{color:var(--c)}
+.bar{height:8px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--m),var(--c),var(--g));transition:width .3s}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:100%;aspect-ratio:1}
+.cell{border:1px solid rgba(0,240,255,.4);border-radius:6px;background:rgba(0,240,255,.07);cursor:pointer;font-size:clamp(.8rem,3.6vw,1.1rem);color:#fff;padding:0;transition:.25s;animation:pulse 3s infinite}
+.cell:nth-child(3n){animation-delay:.7s}.cell:nth-child(5n){animation-delay:1.4s}
+@keyframes pulse{50%{background:rgba(0,240,255,.16)}}
+.cell.h{background:rgba(57,255,136,.25);border-color:var(--g);box-shadow:0 0 8px var(--g);animation:none}
+.cell.x{background:rgba(255,43,214,.3);border-color:var(--m);box-shadow:0 0 8px var(--m);animation:none}
+.cell:disabled{cursor:default}
+.log{min-height:3.2em;font-size:.92rem;color:var(--t)}
+.big{font-family:Orbitron,sans-serif;font-size:1.5rem;color:var(--g);text-shadow:0 0 14px var(--g);text-align:center}
+footer{margin-top:22px;text-align:center;font-size:.85rem;opacity:.85}
+footer a{color:var(--c);margin:0 8px;text-decoration:none;display:inline-block;padding:6px 2px}
+.hide{display:none!important}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main>
+<section class="screen on" id="s0">
+<div style="font-size:3rem;text-align:center">🔦</div>
+<h1>MUESTREO DE DISPONIBILIDAD</h1>
+<div class="card">
+<p>Eres un <b style="color:var(--c)">nodo ligero</b> de Ethereum. No descargas los bloques enteros: solo <b>muestreas celdas al azar</b> para comprobar que los datos existen de verdad.</p>
+<p>Cada bloque está codificado con redundancia: si <b>falta menos de la mitad</b>, se puede reconstruir. Si un proponente oculta <b>más de la mitad</b>, el bloque es una trampa.</p>
+<p>Cada muestra cuesta <b style="color:var(--m)">1 de gas</b> y tienes <b>30 para 5 bloques</b>. Toca celdas, y después decide: validar o rechazar.</p>
+</div>
+<button class="btn" id="go">INICIAR VERIFICACIÓN</button>
+</section>
+
+<section class="screen" id="s1">
+<div class="hud"><span>BLOQUE <b id="rn">1</b>/5</span><span>GAS <b id="gas">30</b></span><span>MUESTRAS <b id="sm">0</b></span></div>
+<div class="bar"><i id="gb"></i></div>
+<div id="grid"></div>
+<div class="card log" id="log">Toca una celda para pedir una muestra a la red.</div>
+<div class="row">
+<button class="btn ok" id="v">VALIDAR</button>
+<button class="btn no" id="r">RECHAZAR</button>
+</div>
+</section>
+
+<section class="screen" id="s2">
+<h2 id="rt">Resultado</h2>
+<div class="card" id="rx"></div>
+<button class="btn" id="nx">SIGUIENTE BLOQUE</button>
+</section>
+
+<section class="screen" id="s3">
+<div class="big" id="name"></div>
+<div class="card" id="sum"></div>
+<button class="btn ok" id="sh">COMPARTIR RESULTADO</button>
+<button class="btn" id="again">JUGAR DE NUEVO</button>
+<p id="msg" style="text-align:center;color:var(--g);min-height:1.4em"></p>
+</section>
+
+<footer>
+<a href="https://www.elcodigodeaya.com" target="_blank" rel="noopener">Web</a>·
+<a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener">Instagram</a>·
+<a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener">YouTube</a>
+<p style="font-size:.75rem;opacity:.7">El Código de Aya · Pulso del día: Blockchain (Ethereum Research)</p>
+</footer>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+// fondo animado
+var cv=$('bg'),cx=cv.getContext('2d'),W,H,P=[],t=0;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+rs();addEventListener('resize',rs);
+for(var i=0;i<45;i++)P.push({x:Math.random(),y:Math.random(),v:.0002+Math.random()*.0006,c:['#00F0FF','#FF2BD6','#39FF88'][i%3]});
+function draw(){
+t+=1;cx.clearRect(0,0,W,H);
+cx.strokeStyle='rgba(0,240,255,.07)';cx.lineWidth=1;
+var s=44,o=t%s;
+for(var x=-s+o;x<W;x+=s){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+for(var y=-s+o;y<H;y+=s){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+P.forEach(function(p){p.y-=p.v;if(p.y<0){p.y=1;p.x=Math.random()}
+cx.fillStyle=p.c;cx.globalAlpha=.7;cx.beginPath();cx.arc(p.x*W,p.y*H,2,0,7);cx.fill()});
+cx.globalAlpha=1;requestAnimationFrame(draw)}
+draw();
+
+function show(n){for(var i=0;i<4;i++)$('s'+i).classList.toggle('on',i===n)}
+var TYPES=[
+{miss:0,bad:false,txt:'Bloque íntegro: todas las celdas estaban disponibles.'},
+{miss:.09,bad:false,txt:'Bloque con pérdidas por latencia (~9% de celdas): se reconstruye con la redundancia, es válido.'},
+{miss:.58,bad:true,txt:'Ataque de retención: el proponente ocultó ~58% de los datos. Irreconstruible.'},
+{miss:.72,bad:true,txt:'Ataque de retención masiva: ~72% de celdas ocultas.'},
+{miss:.52,bad:true,txt:'Ataque sigiloso: justo por encima del umbral (~52%) para pasar desapercibido.'}
+];
+var G,round,order,cells,state,gas,samples,bads,res;
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+function start(){gas=30;round=0;res=[];order=shuf([0,1,2,3,4]);
+// asegura mezcla: ya está barajado
+next()}
+function next(){
+var ty=TYPES[order[round]];
+var n=64,k=Math.round(ty.miss*n),idx=shuf(Array.apply(null,Array(n)).map(function(_,i){return i}));
+bads={};for(var i=0;i<k;i++)bads[idx[i]]=1;
+state={};samples=0;
+var g=$('grid');g.innerHTML='';
+for(var c=0;c<n;c++){(function(c){var b=document.createElement('button');b.className='cell';b.setAttribute('aria-label','celda '+(c+1));
+b.onclick=function(){sample(c,b)};g.appendChild(b)})(c)}
+$('log').textContent='Toca una celda para pedir una muestra a la red.';
+upd();show(1)}
+function upd(){$('rn').textContent=round+1;$('gas').textContent=gas;$('sm').textContent=samples;$('gb').style.width=(gas/30*100)+'%'}
+function sample(c,b){
+if(state[c])return;
+if(gas<=0){$('log').textContent='Sin gas. Debes decidir con lo que sabes.';$('grid').classList.add('shake');setTimeout(function(){$('grid').classList.remove('shake')},400);return}
+gas--;samples++;state[c]=1;
+var miss=bads[c];
+b.classList.add(miss?'x':'h');b.textContent=miss?'✗':'✓';b.disabled=true;
+var bad=0;for(var k in state)if(bads[k])bad++;
+$('log').innerHTML=miss?'<b style="color:var(--m)">Celda no disponible.</b> ':'<b style="color:var(--g)">Celda recibida.</b> ';
+$('log').innerHTML+=samples+' muestras: '+bad+' fallida'+(bad==1?'':'s')+' ('+Math.round(bad/samples*100)+'%).';
+upd()}
+function decide(valid){
+var ty=TYPES[order[round]];
+var ok=(valid===!ty.bad);
+res.push({ok:ok,bad:ty.bad,valid:valid,s:samples});
+$('rt').textContent=ok?'✔ Decisión correcta':'✘ Decisión errónea';
+$('rt').style.color=ok?'var(--g)':'var(--m)';
+var m=Object.keys(bads).length;
+$('rx').innerHTML='<p>'+ty.txt+'</p><p>Celdas ocultas reales: <b style="color:var(--c)">'+m+' de 64</b>. Tú usaste '+samples+' muestras.</p><p style="opacity:.85">'+
+(ok?(ty.bad?'Frenaste un bloque con datos ocultos.':'Dejaste pasar un bloque honesto.'):(ty.bad?'Validaste un bloque con datos retenidos: peligro para la red.':'Rechazaste un bloque que era reconstruible: la red pierde tiempo.'))+'</p>';
+$('nx').textContent=round>=4?'VER MI RESULTADO':'SIGUIENTE BLOQUE';
+show(2)}
+function end(){
+var c=res.filter(function(r){return r.ok}).length;
+var fn=res.filter(function(r){return r.bad&&r.valid}).length;
+var fp=res.filter(function(r){return !r.bad&&!r.valid}).length;
+var nm;
+if(c==5&&gas>=10)nm='Faro de Muestreo Ligero';
+else if(c==5)nm='Guardiana de la Disponibilidad';
+else if(fn>=2)nm='Nodo Demasiado Confiado';
+else if(fp>=2)nm='Centinela Paranoico';
+else if(c>=3)nm='Validadora en Formación';
+else nm='Eco en el Mempool Vacío';
+G={name:nm,c:c,gas:gas};
+$('name').textContent=nm;
+$('sum').innerHTML='<p>Aciertos: <b style="color:var(--g)">'+c+'/5</b></p><p>Gas sobrante: <b style="color:var(--c)">'+gas+'</b></p><p style="opacity:.85">Con muestreo aleatorio, bastan pocas celdas para detectar una retención de más del 50%: cada muestra extra reduce exponencialmente la probabilidad de que te engañen. Así escala Ethereum sin que cada nodo cargue con todo.</p>';
+$('msg').textContent='';show(3)}
+$('go').onclick=start;
+$('v').onclick=function(){decide(true)};
+$('r').onclick=function(){decide(false)};
+$('nx').onclick=function(){round++;if(round>4)end();else next()};
+$('again').onclick=start;
+$('sh').onclick=function(){
+var tx='Soy «'+G.name+'» en Muestreo de Disponibilidad: '+G.c+'/5 bloques bien juzgados y '+G.gas+' de gas sobrante. ¿Detectas tú los datos ocultos? https://www.elcodigodeaya.com';
+if(navigator.share){navigator.share({title:'Muestreo de Disponibilidad',text:tx}).catch(function(){})}
+else if(navigator.clipboard){navigator.clipboard.writeText(tx).then(function(){$('msg').textContent='Texto copiado al portapapeles ✔'},function(){$('msg').textContent=tx})}
+else{$('msg').textContent=tx}};
+})();
+</script>
+</body>
+</html>
