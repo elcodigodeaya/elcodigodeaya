@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Destilería de Modelos: Comprime sin perder el alma</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050A1A;--c:#00f0ff;--m:#ff2bd6;--g:#39ff88;--t:#d8e6ff;--dim:#7d8db3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--t);font-family:Raleway,sans-serif}
+canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 16px 30px;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3{font-family:Orbitron,sans-serif;margin:0}
+h1{font-size:1.7rem;line-height:1.2;color:var(--c);text-shadow:0 0 14px var(--c);letter-spacing:1px}
+h2{font-size:1.15rem;color:var(--m);text-shadow:0 0 10px var(--m)}
+.card{background:rgba(10,20,45,.78);border:1px solid rgba(0,240,255,.35);border-radius:16px;padding:18px;box-shadow:0 0 22px rgba(0,240,255,.12),inset 0 0 20px rgba(255,43,214,.05);backdrop-filter:blur(4px);animation:in .5s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+p{line-height:1.55;margin:10px 0}
+.btn{display:block;width:100%;padding:16px;margin-top:14px;border:0;border-radius:12px;font-family:Orbitron,sans-serif;font-weight:700;font-size:1rem;letter-spacing:1px;color:#050A1A;background:linear-gradient(90deg,var(--c),var(--g));cursor:pointer;box-shadow:0 0 18px rgba(0,240,255,.5);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:transparent;color:var(--c);border:1px solid var(--c);box-shadow:none}
+.hud{display:flex;justify-content:space-between;font-family:Orbitron;font-size:.75rem;color:var(--dim);margin-bottom:10px}
+.timer{height:5px;background:#10204a;border-radius:3px;overflow:hidden;margin-bottom:12px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--m),var(--c));transform-origin:left}
+.mis{font-size:.95rem}
+.mis b{color:var(--g)}
+.metric{margin:12px 0}
+.metric .l{display:flex;justify-content:space-between;font-size:.8rem;font-family:Orbitron;margin-bottom:4px}
+.bar{position:relative;height:16px;background:#0b1636;border-radius:8px;border:1px solid #1d3270;overflow:hidden}
+.band{position:absolute;top:0;bottom:0;background:rgba(57,255,136,.28);border-left:2px solid var(--g);border-right:2px solid var(--g)}
+.val{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,var(--c),var(--m));border-radius:8px;transition:width .12s}
+.val.ok{background:linear-gradient(90deg,var(--g),var(--c));box-shadow:0 0 10px var(--g)}
+.dial{margin:16px 0 4px}
+.dial label{display:flex;justify-content:space-between;font-size:.85rem;font-weight:700}
+.dial label span{font-family:Orbitron;color:var(--c)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#14275a}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#14275a}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-13px;border-radius:50%;background:var(--m);border:3px solid #fff;box-shadow:0 0 14px var(--m)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--m);border:3px solid #fff;box-shadow:0 0 14px var(--m)}
+.score{font-family:Orbitron;font-size:3rem;color:var(--g);text-shadow:0 0 18px var(--g);text-align:center;margin:6px 0}
+.fb{text-align:center;color:var(--dim);font-size:.9rem}
+.hide{display:none}
+.rname{font-family:Orbitron;font-size:1.5rem;text-align:center;color:var(--c);text-shadow:0 0 14px var(--c);margin:8px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.chip{padding:5px 10px;border:1px solid var(--m);border-radius:20px;font-size:.75rem;color:var(--m)}
+footer{margin-top:auto;padding-top:26px;text-align:center;font-size:.8rem}
+footer a{color:var(--c);margin:0 8px;text-decoration:none;display:inline-block;padding:6px 0}
+footer small{display:block;color:var(--dim);margin-top:6px}
+.pulse{animation:pl 2s infinite}
+@keyframes pl{50%{text-shadow:0 0 28px var(--c)}}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main>
+<section id="intro" class="card">
+<div style="font-size:2.4rem;text-align:center">🧪</div>
+<h1 class="pulse">Destilería de Modelos</h1>
+<h2 style="margin-top:6px">Comprime sin perder el alma</h2>
+<p>La IA ya no solo compite por ser enorme: ahora importa que sea <b style="color:var(--g)">eficiente</b>, rápida y capaz de caber en un hospital, un móvil o un pueblo sin red.</p>
+<p>Tienes tres diales: <b>Tamaño</b>, <b>Compresión</b> y <b>Calidad de datos</b>. Cada uno altera a la vez la <b>Precisión</b>, la <b>Velocidad</b> y la <b>Energía</b>. En cada misión, lleva las tres barras a la zona verde antes de que se acabe el tiempo.</p>
+<button class="btn" id="go">INICIAR DESTILACIÓN</button>
+</section>
+
+<section id="game" class="card hide">
+<div class="hud"><span id="hRound">MISIÓN 1/5</span><span id="hScore">0 pts</span><span id="hTime">25s</span></div>
+<div class="timer"><i id="tbar"></i></div>
+<h3 id="mTitle" style="font-size:1rem;color:var(--c)"></h3>
+<p class="mis" id="mText"></p>
+<div id="metrics"></div>
+<div id="dials"></div>
+<button class="btn" id="deploy">DESPLEGAR MODELO</button>
+</section>
+
+<section id="mid" class="card hide">
+<h2 id="midT">Resultado</h2>
+<div class="score" id="midS">0</div>
+<p class="fb" id="midF"></p>
+<button class="btn" id="next">SIGUIENTE MISIÓN</button>
+</section>
+
+<section id="end" class="card hide">
+<p class="fb" style="margin:0">Tu perfil como destiladora de IA</p>
+<div class="rname" id="rName"></div>
+<div class="score" id="rScore"></div>
+<p id="rText" style="text-align:center"></p>
+<div class="chips" id="rChips"></div>
+<button class="btn" id="share">COMPARTIR RESULTADO</button>
+<button class="btn alt" id="again">VOLVER A DESTILAR</button>
+<p class="fb" id="shMsg"></p>
+</section>
+
+<footer>
+<a href="https://www.elcodigodeaya.com" target="_blank" rel="noopener">elcodigodeaya.com</a>
+<a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener">Instagram</a>
+<a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener">YouTube</a>
+<small>El Código de Aya · Pulso del día: Inteligencia Artificial (MIT Technology Review) · 24/12/2026</small>
+</footer>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+// fondo: rejilla + partículas
+var cv=$('bg'),cx=cv.getContext('2d'),W,H,pts=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;pts=[];for(var i=0;i<46;i++)pts.push({x:Math.random()*W,y:Math.random()*H,v:.2+Math.random()*.6,c:['#00f0ff','#ff2bd6','#39ff88'][i%3]})}
+rs();addEventListener('resize',rs);
+var off=0;
+(function loop(){cx.fillStyle='#050A1A';cx.fillRect(0,0,W,H);off=(off+.3)%40;
+cx.strokeStyle='rgba(0,240,255,.07)';cx.lineWidth=1;cx.beginPath();
+for(var x=-40+off;x<W;x+=40){cx.moveTo(x,0);cx.lineTo(x,H)}
+for(var y=-40+off;y<H;y+=40){cx.moveTo(0,y);cx.lineTo(W,y)}
+cx.stroke();
+pts.forEach(function(p){p.y-=p.v;if(p.y<0){p.y=H;p.x=Math.random()*W}cx.fillStyle=p.c;cx.globalAlpha=.7;cx.fillRect(p.x,p.y,2,2)});
+cx.globalAlpha=1;requestAnimationFrame(loop)})();
+
+// modelo
+function calc(p,b,d){return{acc:.45*p+.15*b+.40*d,en:.55*p+.35*b+.10*d,sp:100-.6*p-.4*b}}
+var NAMES={acc:'PRECISIÓN',en:'ENERGÍA',sp:'VELOCIDAD'};
+var DIALS=[['p','Tamaño del modelo','parámetros'],['b','Compresión','cuantización'],['d','Calidad de datos','curación']];
+var MIS=[
+{t:'Hospital rural sin conexión',x:'Un modelo de apoyo diagnóstico debe correr en un portátil modesto. Necesita <b>precisión alta</b> y <b>poca energía</b>.',s:[45,35,85],lim:'acc',u:'en'},
+{t:'Asistente en el móvil',x:'Responder al instante sin vaciar la batería. La <b>velocidad</b> manda, y la energía debe ser contenida.',s:[25,55,60],lim:'sp',u:'en'},
+{t:'Centro de datos sediento',x:'La región sufre sequía y el centro refrigera con agua. Reduce la <b>energía</b> sin que la precisión se hunda.',s:[35,25,80],lim:'en',u:'acc'},
+{t:'Traductor para lenguas minoritarias',x:'Hay pocos textos, pero muy valiosos. Apuesta por <b>datos de calidad</b> más que por el tamaño bruto.',s:[40,45,95],lim:'acc',u:'sp'},
+{t:'Modelo de frontera',x:'Última misión: un modelo potente y generalista. Aquí sí vale gastar, pero con cabeza: <b>precisión máxima</b> sin disparar el consumo.',s:[85,60,75],lim:'acc',u:'en'}
+];
+var TIME=25,BAND=7;
+var r=0,total=0,tL,tStart,tid,done=false,hist=[],cur={p:50,b:50,d:50},tgt;
+function show(id){['intro','game','mid','end'].forEach(function(k){$(k).classList.toggle('hide',k!==id)})}
+function build(){
+ var m=MIS[r];tgt=calc(m.s[0],m.s[1],m.s[2]);
+ $('hRound').textContent='MISIÓN '+(r+1)+'/5';$('hScore').textContent=total+' pts';
+ $('mTitle').textContent=m.t;$('mText').innerHTML=m.x;
+ var h='';['acc','sp','en'].forEach(function(k){h+='<div class="metric"><div class="l"><span>'+NAMES[k]+'</span><span id="n_'+k+'">0</span></div><div class="bar"><div class="band" style="left:'+Math.max(0,tgt[k]-BAND)+'%;width:'+(Math.min(100,tgt[k]+BAND)-Math.max(0,tgt[k]-BAND))+'%"></div><div class="val" id="v_'+k+'"></div></div></div>'});
+ $('metrics').innerHTML=h;
+ var d='';DIALS.forEach(function(a){d+='<div class="dial"><label>'+a[1]+' <span id="o_'+a[0]+'">50</span></label><input type="range" min="0" max="100" value="50" id="i_'+a[0]+'" aria-label="'+a[1]+'"></div>'});
+ $('dials').innerHTML=d;cur={p:50,b:50,d:50};
+ DIALS.forEach(function(a){$('i_'+a[0]).addEventListener('input',function(e){cur[a[0]]=+e.target.value;$('o_'+a[0]).textContent=e.target.value;upd()})});
+ upd();
+}
+function err(){var c=calc(cur.p,cur.b,cur.d),e=0;['acc','sp','en'].forEach(function(k){e+=Math.max(0,Math.abs(c[k]-tgt[k])-BAND)});return e}
+function upd(){var c=calc(cur.p,cur.b,cur.d);['acc','sp','en'].forEach(function(k){var v=$('v_'+k);v.style.width=Math.max(2,c[k])+'%';v.classList.toggle('ok',Math.abs(c[k]-tgt[k])<=BAND);$('n_'+k).textContent=Math.round(c[k])})}
+function startTimer(){tStart=performance.now();done=false;clearInterval(tid);
+ tid=setInterval(function(){var el=(performance.now()-tStart)/1000,left=Math.max(0,TIME-el);
+ $('tbar').style.transform='scaleX('+(left/TIME)+')';$('hTime').textContent=Math.ceil(left)+'s';
+ if(left<=0)deploy()},100)}
+function deploy(){
+ if(done)return;done=true;clearInterval(tid);
+ var left=Math.max(0,TIME-(performance.now()-tStart)/1000),e=err();
+ var base=Math.max(0,100-e*3.2),bonus=e===0?Math.round(left/TIME*10):0;
+ var pts=Math.min(100,Math.round(base*.9+bonus)); if(e===0)pts=Math.max(pts,90);
+ total+=pts;hist.push({p:cur.p,b:cur.b,d:cur.d,pts:pts,m:r});
+ var f=pts>=90?'Despliegue limpio: las tres métricas dentro de la zona.':pts>=65?'Casi. Una métrica se quedó fuera de la zona verde.':pts>=35?'Funciona, pero con compromisos dolorosos.':'El modelo no sirve para esta misión. A veces destilar también es fracasar rápido.';
+ $('midT').textContent=MIS[r].t;$('midS').textContent='+'+pts;$('midF').textContent=f;
+ $('next').textContent=r===4?'VER MI PERFIL':'SIGUIENTE MISIÓN';
+ $('mid').style.animation='none';void $('mid').offsetWidth;$('mid').style.animation='';
+ show('mid');
+}
+function finish(){
+ var avg=total/5,P=0,B=0,D=0;hist.forEach(function(h){P+=h.p;B+=h.b;D+=h.d});P/=5;B/=5;D/=5;
+ var kind=P>62?'t':(D>=P+15?'d':'f');
+ var base={t:['Titán Prudente','Titana del Gran Modelo'],d:['Curadora de Datos','Alquimista de la Calidad'],f:['Destiladora Frugal','Arquitecta de la Frugalidad']}[kind];
+ var tier=avg>=85?'Maestra':avg>=60?'Aprendiz avanzada':'Chispa';
+ var name=(avg>=85?base[1]:base[0]);
+ var txt={t:'Crees en la potencia, pero la afinas con cuidado. Recuerda: más grande no siempre es mejor.',d:'Para ti el secreto está en lo que se aprende, no en cuánto. Datos buenos, modelos más humildes.',f:'Haces más con menos. Tu IA cabe en el mundo real y respeta sus límites.'}[kind];
+ $('rName').textContent=name;$('rScore').textContent=Math.round(avg)+'/100';
+ $('rText').textContent=txt+(avg>=85?' Tus modelos serían una joya.':avg>=60?' Con algo más de práctica, afinarás a la perfección.':' Cada intento ajusta tus intuiciones.');
+ $('rChips').innerHTML='<span class="chip">Nivel: '+tier+'</span><span class="chip">Tamaño medio '+Math.round(P)+'</span><span class="chip">Compresión '+Math.round(B)+'</span><span class="chip">Datos '+Math.round(D)+'</span>';
+ window._share='🧪 Destilería de Modelos · El Código de Aya\nSoy «'+name+'» ('+Math.round(avg)+'/100). ¿Sabrás comprimir una IA sin perder el alma?\nhttps://www.elcodigodeaya.com';
+ show('end');
+}
+$('go').onclick=function(){r=0;total=0;hist=[];show('game');build();startTimer()};
+$('deploy').onclick=deploy;
+$('next').onclick=function(){if(r===4){finish();return}r++;show('game');build();startTimer()};
+$('again').onclick=function(){$('shMsg').textContent='';r=0;total=0;hist=[];show('game');build();startTimer()};
+$('share').onclick=function(){var t=window._share;
+ if(navigator.share){navigator.share({title:'Destilería de Modelos',text:t}).catch(function(){})}
+ else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){$('shMsg').textContent='Texto copiado. ¡Pégalo donde quieras!'},function(){$('shMsg').textContent=t})}
+ else{$('shMsg').textContent=t}};
+})();
+</script>
+</body>
+</html>
