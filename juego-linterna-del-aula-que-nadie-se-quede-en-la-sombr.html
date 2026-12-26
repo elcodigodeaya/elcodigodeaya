@@ -65,7 +65,7 @@ footer a{color:#00f0ff;margin:0 8px;text-decoration:none}
 <a href="https://www.elcodigodeaya.com" target="_blank" rel="noopener">Web</a>
 <a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener">Instagram</a>
 <a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener">YouTube</a>
-<p style="opacity:.6">El Código de Aya · Blanca Suárez Álvarez</p>
+<p style="opacity:.6">El Código de Aya</p>
 </footer>
 </main>
 <script>
@@ -125,7 +125,7 @@ if(tleft<=0){finish();return}
 requestAnimationFrame(tick)}
 var E=[
 {t:'Llega un lote de tablets',x:'Material nuevo para el aula. ¿Cómo lo repartes?',a:['Una para cada estudiante',function(){L=L.map(function(v){return Math.min(100,v+15)})}],
-b:['Las dos primeras a quienes están más apagados',function(){var o=L.map(function(v,i){return i}).sort(function(a,b){return L[a]-L[b]});L=L.map(function(v){return Math.max(0,v-5)});L[o[0]]=Math.min(100,L[o[0]]+45);L[o[1]]=Math.min(100,L[o[1]]+45)})}},
+b:['Las dos primeras a quienes están más apagados',function(){var o=L.map(function(v,i){return i}).sort(function(a,b){return L[a]-L[b]});L=L.map(function(v){return Math.max(0,v-5)});L[o[0]]=Math.min(100,L[o[0]]+45);L[o[1]]=Math.min(100,L[o[1]]+45)}]},
 {t:'Recorte de horas de apoyo',x:'Dirección te pide hacer más con menos.',a:['Aceptar: la linterna gasta más',function(){cost=20}],
 b:['Resistir: pierdes la calma de dos estudiantes',function(){var a=Math.floor(Math.random()*6);L[a]=Math.max(0,L[a]-25);L[(a+3)%6]=Math.max(0,L[(a+3)%6]-25)}]},
 {t:'Ruido en el pasillo',x:'Se oyen gritos fuera y el aula se tensa.',a:['Calmar a quienes protestan',function(){S.forEach(function(s,i){if(s.loud)L[i]=Math.min(100,L[i]+30)})}],
