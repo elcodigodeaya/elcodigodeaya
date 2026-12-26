@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Linterna del Aula: Que nadie se quede en la sombra</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Raleway:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#050A1A;color:#e6f6ff;font-family:Raleway,sans-serif}
+canvas#bg{position:fixed;inset:0;z-index:0}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 14px 30px;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,.o{font-family:Orbitron,sans-serif}
+h1{font-size:1.5rem;margin:8px 0;color:#00f0ff;text-shadow:0 0 14px #00f0ff88;text-align:center;line-height:1.25}
+p{line-height:1.5}
+.card{background:#0a1530cc;border:1px solid #00f0ff55;border-radius:16px;padding:18px;box-shadow:0 0 22px #00f0ff22;backdrop-filter:blur(4px);animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.btn{display:block;width:100%;min-height:56px;margin:10px 0 0;padding:12px 16px;border-radius:14px;border:2px solid #ff2bd6;background:#ff2bd622;color:#fff;font:800 .95rem Orbitron,sans-serif;cursor:pointer;transition:.2s;text-align:center}
+.btn:hover,.btn:active{background:#ff2bd655;box-shadow:0 0 20px #ff2bd699;transform:scale(1.02)}
+.btn.g{border-color:#39ff88;background:#39ff8818}
+.btn.g:hover,.btn.g:active{background:#39ff8844;box-shadow:0 0 20px #39ff8899}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;font:500 .8rem Orbitron;color:#00f0ff;margin-bottom:8px}
+.en{flex:1;height:12px;border:1px solid #00f0ff88;border-radius:8px;overflow:hidden}
+.en i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#00f0ff,#39ff88);transition:width .1s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st{position:relative;min-height:128px;border-radius:16px;border:1px solid #ffffff22;background:#0a1530dd;color:#fff;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:Raleway;touch-action:manipulation;overflow:hidden}
+.st:active{transform:scale(.96)}
+.orb{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#fff,#00f0ff 45%,#00f0ff00 72%);transition:opacity .15s,transform .15s}
+.st b{font:800 .8rem Orbitron}
+.st small{opacity:.65;font-size:.72rem;text-align:center}
+.bar{width:80%;height:6px;background:#ffffff22;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:#39ff88}
+.st.alarm{animation:sh .35s infinite;border-color:#ff2bd6}
+.st.alarm::after{content:"¡!";position:absolute;top:4px;right:10px;color:#ff2bd6;font:800 1rem Orbitron}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.pop{position:absolute;color:#39ff88;font:800 .9rem Orbitron;animation:up .7s forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-34px);opacity:0}}
+.res{font:800 1.5rem Orbitron;color:#39ff88;text-align:center;text-shadow:0 0 14px #39ff8899;margin:6px 0}
+.row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.85rem}
+.row span:first-child{width:70px}
+.row .bar{flex:1;width:auto}
+footer{margin-top:auto;padding-top:22px;text-align:center;font-size:.8rem}
+footer a{color:#00f0ff;margin:0 8px;text-decoration:none}
+.hide{display:none}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main>
+<h1>🔦 Linterna del Aula</h1>
+<section id="intro" class="card">
+<p class="o" style="color:#ff2bd6;font-size:.8rem">Que nadie se quede en la sombra</p>
+<p>Eres docente de un aula con seis estudiantes. Cada uno es una luz que se apaga con el tiempo, y tú tienes una linterna con energía limitada.</p>
+<p><b>Toca</b> a un estudiante para devolverle la luz. Ojo: algunos <span style="color:#ff2bd6">avisan con ruido</span> cuando se apagan. Otros <span style="color:#00f0ff">se apagan en silencio</span>.</p>
+<p>Durará un minuto. Surgirán tres decisiones que cambiarán las reglas del aula.</p>
+<button class="btn g" id="go">Encender la linterna</button>
+</section>
+<section id="game" class="hide">
+<div class="hud"><span id="time">60s</span><div class="en"><i id="en"></i></div><span>⚡</span></div>
+<div class="grid" id="grid"></div>
+</section>
+<section id="ev" class="card hide"></section>
+<section id="end" class="card hide"></section>
+<footer>
+<a href="https://www.elcodigodeaya.com" target="_blank" rel="noopener">Web</a>
+<a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener">Instagram</a>
+<a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener">YouTube</a>
+<p style="opacity:.6">El Código de Aya · Blanca Suárez Álvarez</p>
+</footer>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+// fondo
+var cv=$('bg'),cx=cv.getContext('2d'),W,H,P=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+rs();addEventListener('resize',rs);
+for(var i=0;i<45;i++)P.push({x:Math.random(),y:Math.random(),v:.02+Math.random()*.05,c:['#00f0ff','#ff2bd6','#39ff88'][i%3]});
+var gt=0;
+function bg(){
+gt+=.5;cx.clearRect(0,0,W,H);cx.strokeStyle='#00f0ff14';cx.lineWidth=1;
+for(var x=-(gt%40);x<W;x+=40){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}
+for(var y=(gt%40);y<H;y+=40){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+P.forEach(function(p){p.y-=p.v/60;if(p.y<0)p.y=1;cx.fillStyle=p.c;cx.globalAlpha=.6;cx.beginPath();cx.arc(p.x*W,p.y*H,1.8,0,7);cx.fill()});
+cx.globalAlpha=1;requestAnimationFrame(bg)}
+bg();
+// juego
+var S=[
+{n:'Lía',loud:1,d:7,t:'Pregunta mucho'},
+{n:'Hugo',loud:1,d:6,t:'Se agita rápido'},
+{n:'Nora',loud:0,d:5.5,t:'Muy tranquila'},
+{n:'Iker',loud:0,d:5,t:'Callado al fondo'},
+{n:'Zoe',loud:0,d:4.5,t:'Recién llegada'},
+{n:'Malik',loud:0,d:6,t:'Dice "estoy bien"'}];
+var L,en,cost,regen,tleft,run,last,evs,evi,taps,sum,dm;
+var grid=$('grid');
+function show(id){['intro','game','ev','end'].forEach(function(k){$(k).classList.toggle('hide',k!==id&&!(k==='game'&&id==='ev'))});}
+function start(){
+L=S.map(function(){return 80});en=100;cost=15;regen=22;tleft=60;taps=S.map(function(){return 0});sum=S.map(function(){return 0});dm=1;
+evs=[45,30,15];evi=0;
+grid.innerHTML='';
+S.forEach(function(s,i){var b=document.createElement('button');b.className='st';b.id='s'+i;
+b.innerHTML='<div class="orb"></div><b>'+s.n+'</b><small>'+s.t+'</small><div class="bar"><i></i></div>';
+b.addEventListener('pointerdown',function(e){e.preventDefault();tap(i,b)});grid.appendChild(b)});
+$('ev').classList.add('hide');$('end').classList.add('hide');$('intro').classList.add('hide');$('game').classList.remove('hide');
+run=true;last=performance.now();requestAnimationFrame(tick)}
+function tap(i,b){
+if(!run||en<cost)return;
+en-=cost;L[i]=Math.min(100,L[i]+30);taps[i]++;
+var p=document.createElement('span');p.className='pop';p.textContent='+';p.style.left='50%';p.style.top='30%';b.appendChild(p);setTimeout(function(){p.remove()},700)}
+function tick(now){
+if(!run)return;
+var dt=Math.min(.1,(now-last)/1000);last=now;
+tleft-=dt;en=Math.min(100,en+regen*dt);
+S.forEach(function(s,i){
+L[i]=Math.max(0,L[i]-s.d*dm*dt*(1+(60-tleft)/90));
+sum[i]+=L[i]*dt;
+var b=$('s'+i);b.querySelector('.orb').style.opacity=.15+L[i]/118;
+b.querySelector('.orb').style.transform='scale('+(.6+L[i]/250)+')';
+b.querySelector('.bar i').style.width=L[i]+'%';
+b.classList.toggle('alarm',!!s.loud&&L[i]<40)});
+$('en').style.width=en+'%';$('time').textContent=Math.ceil(Math.max(0,tleft))+'s';
+if(evi<3&&tleft<=evs[evi]){event(evi++);return}
+if(tleft<=0){finish();return}
+requestAnimationFrame(tick)}
+var E=[
+{t:'Llega un lote de tablets',x:'Material nuevo para el aula. ¿Cómo lo repartes?',a:['Una para cada estudiante',function(){L=L.map(function(v){return Math.min(100,v+15)})}],
+b:['Las dos primeras a quienes están más apagados',function(){var o=L.map(function(v,i){return i}).sort(function(a,b){return L[a]-L[b]});L=L.map(function(v){return Math.max(0,v-5)});L[o[0]]=Math.min(100,L[o[0]]+45);L[o[1]]=Math.min(100,L[o[1]]+45)})}},
+{t:'Recorte de horas de apoyo',x:'Dirección te pide hacer más con menos.',a:['Aceptar: la linterna gasta más',function(){cost=20}],
+b:['Resistir: pierdes la calma de dos estudiantes',function(){var a=Math.floor(Math.random()*6);L[a]=Math.max(0,L[a]-25);L[(a+3)%6]=Math.max(0,L[(a+3)%6]-25)}]},
+{t:'Ruido en el pasillo',x:'Se oyen gritos fuera y el aula se tensa.',a:['Calmar a quienes protestan',function(){S.forEach(function(s,i){if(s.loud)L[i]=Math.min(100,L[i]+30)})}],
+b:['Escuchar a quienes no dicen nada',function(){S.forEach(function(s,i){L[i]=s.loud?Math.max(0,L[i]-10):Math.min(100,L[i]+25)})}]}];
+function event(k){
+run=false;var e=E[k],el=$('ev');
+el.innerHTML='<h2 style="color:#ff2bd6;font-size:1.1rem;margin:0 0 8px">'+e.t+'</h2><p>'+e.x+'</p><button class="btn g" id="ea">'+e.a[0]+'</button><button class="btn" id="eb">'+e.b[0]+'</button>';
+el.classList.remove('hide');$('game').classList.add('hide');
+function pick(o){return function(){o[1]();el.classList.add('hide');$('game').classList.remove('hide');run=true;last=performance.now();requestAnimationFrame(tick)}}
+$('ea').onclick=pick(e.a);$('eb').onclick=pick(e.b)}
+function finish(){
+run=false;
+var av=sum.map(function(v){return v/60});
+var mean=av.reduce(function(a,b){return a+b},0)/6,mn=Math.min.apply(null,av);
+var sc=Math.round(mean*.5+mn*.5*1.0+ (mn>35?5:0));sc=Math.min(100,sc);
+var tt=taps.reduce(function(a,b){return a+b},0)||1,ls=(taps[0]+taps[1])/tt;
+var name,txt;
+if(sc>=62){name='Faro Equitativo';txt='Repartiste la luz con ojo y nadie se perdió en la sombra.'}
+else if(ls>.5){name='Linterna del Ruido';txt='La luz fue a quienes más alarmas hacían. Los silenciosos se apagaron sin que nadie lo notara.'}
+else if(mn<20){name='Guardián de Puntos Ciegos';txt='Cuidaste a casi todos, pero alguien quedó en una sombra profunda.'}
+else{name='Aurora Constante';txt='Mantuviste el aula encendida a base de esfuerzo. Con más foco, brillaría más.'}
+var h='<p class="o" style="text-align:center;font-size:.75rem;color:#00f0ff">Tu perfil docente</p><div class="res">'+name+'</div><p style="text-align:center">'+txt+'</p><p class="o" style="text-align:center;color:#ff2bd6">Luz del aula: '+sc+'/100</p>';
+S.forEach(function(s,i){h+='<div class="row"><span>'+s.n+'</span><div class="bar"><i style="width:'+av[i]+'%;background:'+(av[i]<30?'#ff2bd6':'#39ff88')+'"></i></div><span>'+Math.round(av[i])+'</span></div>'});
+h+='<button class="btn g" id="sh">Compartir resultado</button><button class="btn" id="re">Jugar de nuevo</button><p id="msg" style="text-align:center;font-size:.8rem;color:#39ff88;min-height:1em"></p>';
+var end=$('end');end.innerHTML=h;end.classList.remove('hide');$('game').classList.add('hide');
+var share='Soy «'+name+'» en Linterna del Aula ('+sc+'/100). ¿Quién se queda en la sombra en tu clase? https://www.elcodigodeaya.com';
+$('re').onclick=start;
+$('sh').onclick=function(){
+if(navigator.share){navigator.share({title:'Linterna del Aula',text:share}).catch(function(){})}
+else if(navigator.clipboard){navigator.clipboard.writeText(share).then(function(){$('msg').textContent='Texto copiado'},function(){$('msg').textContent=share})}
+else $('msg').textContent=share}}
+$('go').onclick=start;
+})();
+</script>
+</body>
+</html>
