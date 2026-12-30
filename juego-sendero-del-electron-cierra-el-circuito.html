@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sendero del Electrón: Cierra el Circuito · El Código de Aya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050A1A;--cy:#00F0FF;--mg:#FF2BD6;--gr:#39FF88;--tx:#DCE8FF;--dim:#6C7FA6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:'Raleway',sans-serif}
+body{min-height:100vh;overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:18px 16px 12px;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,.orb{font-family:'Orbitron',sans-serif}
+h1{font-size:clamp(1.6rem,7vw,2.3rem);line-height:1.15;margin:8px 0 6px;color:var(--cy);text-shadow:0 0 14px rgba(0,240,255,.7);letter-spacing:1px}
+h1 span{color:var(--mg);text-shadow:0 0 14px rgba(255,43,214,.7)}
+h2{font-size:1.25rem;color:var(--gr);text-shadow:0 0 10px rgba(57,255,136,.6);margin:6px 0}
+.screen{display:none;flex:1;flex-direction:column;animation:in .5s ease}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card{background:rgba(10,20,50,.72);border:1px solid rgba(0,240,255,.35);border-radius:16px;padding:16px;box-shadow:0 0 22px rgba(0,240,255,.12) inset,0 0 18px rgba(0,240,255,.1);backdrop-filter:blur(4px)}
+p{line-height:1.55;margin:8px 0}
+.tag{font-family:'Orbitron';font-size:.7rem;letter-spacing:3px;color:var(--mg)}
+button.btn{font-family:'Orbitron',sans-serif;font-weight:700;font-size:1rem;letter-spacing:1px;width:100%;min-height:56px;margin-top:14px;border:2px solid var(--cy);color:var(--bg);background:linear-gradient(90deg,var(--cy),var(--gr));border-radius:14px;cursor:pointer;box-shadow:0 0 20px rgba(0,240,255,.55);transition:transform .15s,box-shadow .15s;animation:pulse 2.2s infinite}
+button.btn:active{transform:scale(.97)}
+button.btn.alt{background:transparent;color:var(--mg);border-color:var(--mg);box-shadow:0 0 14px rgba(255,43,214,.4);animation:none}
+@keyframes pulse{50%{box-shadow:0 0 32px rgba(57,255,136,.8)}}
+.hud{display:flex;justify-content:space-between;align-items:center;font-family:'Orbitron';font-size:.78rem;gap:8px}
+.hud b{color:var(--cy)}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.08);margin:8px 0;overflow:hidden;border:1px solid rgba(0,240,255,.3)}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--mg),var(--cy),var(--gr));transition:width .1s linear}
+#msg{min-height:24px;text-align:center;font-size:.9rem;color:var(--dim);margin:2px 0 8px}
+#msg.warn{color:var(--mg);text-shadow:0 0 8px var(--mg)}
+.boardwrap{position:relative;width:min(100%,430px);margin:0 auto}
+#board{display:grid;gap:4px;padding:8px 22px;background:rgba(5,10,26,.8);border:1px solid rgba(255,43,214,.4);border-radius:14px;box-shadow:0 0 22px rgba(255,43,214,.18)}
+.t{aspect-ratio:1;border:1px solid rgba(0,240,255,.18);background:rgba(0,240,255,.04);border-radius:8px;padding:0;cursor:pointer;display:block;width:100%;overflow:hidden;color:var(--cy)}
+.t.e{cursor:default;background:transparent;border-color:rgba(255,255,255,.04)}
+.t svg{width:100%;height:100%;display:block;transition:transform .22s cubic-bezier(.3,1.5,.5,1)}
+.t svg path{fill:none;stroke:#2c4a80;stroke-width:14;stroke-linecap:round;stroke-linejoin:round}
+.t svg circle{fill:#2c4a80}
+.t.lit{background:rgba(57,255,136,.1);border-color:rgba(57,255,136,.6)}
+.t.lit svg path{stroke:var(--gr);filter:drop-shadow(0 0 5px var(--gr))}
+.t.lit svg circle{fill:var(--gr)}
+.t.zap{animation:zap .5s}
+@keyframes zap{30%{background:rgba(255,43,214,.5);border-color:var(--mg)}}
+.port{position:absolute;width:18px;height:18px;border-radius:50%;transform:translateY(-50%);font-size:0}
+.port.a{left:2px;background:var(--cy);box-shadow:0 0 14px var(--cy)}
+.port.b{right:2px;background:var(--mg);box-shadow:0 0 14px var(--mg)}
+.ov{position:fixed;inset:0;z-index:5;background:rgba(5,10,26,.88);display:none;align-items:center;justify-content:center;padding:20px}
+.ov.on{display:flex}
+.ov .card{max-width:420px;width:100%;text-align:center}
+.big{font-family:'Orbitron';font-size:clamp(1.5rem,7vw,2.1rem);color:var(--cy);text-shadow:0 0 16px var(--cy);line-height:1.2;margin:10px 0}
+.stats{display:flex;gap:8px;margin:12px 0}
+.stats div{flex:1;border:1px solid rgba(57,255,136,.4);border-radius:12px;padding:10px 4px}
+.stats b{display:block;font-family:'Orbitron';font-size:1.3rem;color:var(--gr)}
+.stats small{color:var(--dim);font-size:.72rem}
+#note{font-size:.8rem;color:var(--gr);min-height:18px}
+footer{position:relative;z-index:1;text-align:center;padding:16px 12px 24px;font-size:.82rem;color:var(--dim)}
+footer a{color:var(--cy);text-decoration:none;margin:0 7px;display:inline-block;padding:6px 2px}
+footer a:hover{color:var(--mg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main>
+<section class="screen on" id="s0">
+<div class="tag">EL CÓDIGO DE AYA · PULSO TECNOLOGÍA</div>
+<h1>Sendero del <span>Electrón</span></h1>
+<div class="card">
+<p>La tecnología avanza, pero todo depende de algo muy simple: que la energía llegue a donde debe. Hoy te toca <b>cerrar el circuito</b> de tres sistemas críticos.</p>
+<p>🔹 Toca una pieza para girarla.<br>🔹 Conecta el puerto <b style="color:var(--cy)">cian</b> con el <b style="color:var(--mg)">magenta</b>.<br>🔹 Cada cierto tiempo una <b>interferencia</b> desordenará una pieza de tu ruta.</p>
+<p>Ganas puntos por velocidad y por pocos giros. Duración: 3 minutos.</p>
+</div>
+<button class="btn" id="go">INICIAR SISTEMA</button>
+</section>
+
+<section class="screen" id="s1">
+<div class="hud"><span id="lv">NIVEL 1/3</span><span>GIROS <b id="mv">0</b></span><span>PTS <b id="pt">0</b></span></div>
+<div class="bar"><i id="tb"></i></div>
+<h2 id="ln">Chip</h2>
+<div id="msg"></div>
+<div class="boardwrap"><div id="board"></div><div class="port a" id="pa"></div><div class="port b" id="pb"></div></div>
+<p style="text-align:center;font-size:.8rem;color:var(--dim)">Próxima interferencia en <b id="gl" style="color:var(--mg)">0</b> s</p>
+</section>
+
+<section class="screen" id="s2">
+<div class="tag">RESULTADO</div>
+<div class="card" style="text-align:center">
+<p>Tu perfil tecnológico es</p>
+<div class="big" id="rn"></div>
+<p id="rd"></p>
+<div class="stats"><div><b id="r1">0</b><small>circuitos</small></div><div><b id="r2">0</b><small>giros</small></div><div><b id="r3">0</b><small>puntos</small></div></div>
+</div>
+<button class="btn" id="sh">COMPARTIR RESULTADO</button>
+<div id="note" style="text-align:center;margin-top:8px"></div>
+<button class="btn alt" id="again">JUGAR DE NUEVO</button>
+</section>
+</main>
+
+<div class="ov" id="ov"><div class="card">
+<div class="tag" id="ot"></div>
+<div class="big" id="oh"></div>
+<p id="op"></p>
+<button class="btn" id="on">SIGUIENTE</button>
+</div></div>
+
+<footer>
+<div>Un juego de <b>El Código de Aya</b></div>
+<div>
+<a href="https://www.elcodigodeaya.com" target="_blank" rel="noopener">Web</a>·
+<a href="https://www.instagram.com/elcodigodeaya/" target="_blank" rel="noopener">Instagram</a>·
+<a href="https://www.youtube.com/@elcodigodeaya_BS" target="_blank" rel="noopener">YouTube</a>
+</div>
+</footer>
+
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var D=[[-1,0],[0,1],[1,0],[0,-1]];
+var LV=[
+{n:4,t:45,g:13,name:"Chip de IA eficiente",fl:"Un chip que gasta menos piensa más lejos: la eficiencia es la nueva potencia."},
+{n:5,t:55,g:10,name:"Batería de estado sólido",fl:"Almacenar energía bien es media revolución: cada ruta cuenta."},
+{n:6,t:65,g:8,name:"Red de fusión",fl:"Domar una estrella exige precisión, paciencia y mucha corrección de errores."}
+];
+var li=0,L=null,moves=0,totalMoves=0,solved=0,score=0,parSum=0,movesSolved=0,timer=null,tLeft=0,gLeft=0,over=false;
+
+function show(id){
+  var a=document.querySelectorAll('.screen');
+  for(var i=0;i<a.length;i++){a[i].classList.remove('on');}
+  $(id).classList.add('on');
+  window.scrollTo(0,0);
+}
+function rnd(k){return Math.floor(Math.random()*k)}
+
+function build(cfg){
+  var n=cfg.n,r=rnd(n),c=0,start=r;
+  var cells=[[r,c]],moveDirs=[],seen={};
+  seen[r+','+c]=1;
+  while(c<n-1){
+    var opts=[1,1];
+    if(r>0&&!seen[(r-1)+','+c])opts.push(0);
+    if(r<n-1&&!seen[(r+1)+','+c])opts.push(2);
+    var d=opts[rnd(opts.length)];
+    r+=D[d][0];c+=D[d][1];
+    moveDirs.push(d);cells.push([r,c]);seen[r+','+c]=1;
+  }
+  var g=[],i,j;
+  for(i=0;i<n;i++){
+    g.push([]);
+    for(j=0;j<n;j++){
+      var x=rnd(10);
+      g[i].push({type:x<4?'S':(x<8?'C':'E'),ang:rnd(4)*90,path:false,r:i,c:j,el:null});
+    }
+  }
+  var par=0;
+  for(i=0;i<cells.length;i++){
+    var a=(i===0)?3:(moveDirs[i-1]+2)%4;
+    var b=(i===cells.length-1)?1:moveDirs[i];
+    var t=g[cells[i][0]][cells[i][1]];
+    t.path=true;
+    var tr;
+    if((a+2)%4===b){
+      t.type='S';
+      tr=(a===1||a===3)?0:1;
+      par+=((tr-(t.ang/90)%2)+2)%2;
+    }else{
+      t.type='C';
+      tr=0;
+      for(var q=0;q<4;q++){
+        var p1=q,p2=(q+1)%4;
+        if((p1===a&&p2===b)||(p1===b&&p2===a)){tr=q}
+      }
+      par+=((tr-(t.ang/90)%4)+4)%4;
+    }
+  }
+  return {n:n,g:g,start:start,endRow:cells[cells.length-1][0],cells:cells,par:par};
+}
+
+function conns(t){
+  var rot=(((t.ang/90)%4)+4)%4;
+  if(t.type==='S')return(rot%2===0)?[1,3]:[0,2];
+  return [rot,(rot+1)%4];
+}
+
+function trace(){
+  var n=L.n,r=L.start,c=0,d=3,lit=[];
+  for(var k=0;k<n*n+2;k++){
+    var t=L.g[r][c];
+    if(t.type==='E')return{ok:false,lit:lit};
+    var cs=conns(t);
+    if(cs.indexOf(d)<0)return{ok:false,lit:lit};
+    lit.push(t);
+    var out=(cs[0]===d)?cs[1]:cs[0];
+    var nr=r+D[out][0],nc=c+D[out][1];
+    if(nc>=n&&out===1)return{ok:r===L.endRow,lit:lit};
+    if(nr<0||nc<0||nr>=n||nc>=n)return{ok:false,lit:lit};
+    r=nr;c=nc;d=(out+2)%4;
+  }
+  return{ok:false,lit:lit};
+}
+
+function svgFor(t){
+  if(t.type==='S')return '<svg viewBox="0 0 100 100"><path d="M0 50H100"/></svg>';
+  return '<svg viewBox="0 0 100 100"><path d="M50 0V50H100"/><circle cx="50" cy="50" r="9"/></svg>';
+}
+
+function paint(){
+  var res=trace();
+  var n=L.n;
+  for(var i=0;i<n;i++)for(var j=0;j<n;j++){
+    var t=L.g[i][j];
+    if(t.el)t.el.classList.remove('lit');
+  }
+  for(var k=0;k<res.lit.length;k++)res.lit[k].el.classList.add('lit');
+  return res.ok;
+}
+
+function render(){
+  var b=$('board');
+  b.innerHTML='';
+  b.style.gridTemplateColumns='repeat('+L.n+',1fr)';
+  for(var i=0;i<L.n;i++){
+    for(var j=0;j<L.n;j++){
+      (function(t){
+        var el=document.createElement('button');
+        el.type='button';
+        el.className='t'+(t.type==='E'?' e':'');
+        el.setAttribute('aria-label','Pieza de circuito');
+        if(t.type!=='E'){
+          el.innerHTML=svgFor(t);
+          el.firstChild.style.transform='rotate('+t.ang+'deg)';
+          el.addEventListener('click',function(){tap(t)});
+        }
+        t.el=el;
+        b.appendChild(el);
+      })(L.g[i][j]);
+    }
+  }
+  setTimeout(placePorts,30);
+}
+
+function placePorts(){
+  if(!L)return;
+  var row=function(r){
+    var t=L.g[r][0].el;
+    return t.offsetTop+t.offsetHeight/2;
+  };
+  $('pa').style.top=row(L.start)+'px';
+  $('pb').style.top=row(L.endRow)+'px';
+}
+
+function rotate(t){
+  t.ang+=90;
+  t.el.firstChild.style.transform='rotate('+t.ang+'deg)';
+}
+
+function tap(t){
+  if(over)return;
+  rotate(t);
+  moves++;
+  $('mv').textContent=moves;
+  if(paint())win();
+}
+
+function setMsg(s,warn){
+  var m=$('msg');
+  m.textContent=s;
+  m.className=warn?'warn':'';
+}
+
+function startLevel(i){
+  li=i;
+  var cfg=LV[i];
+  L=build(cfg);
+  var guard=0;
+  while(trace().ok&&guard<10){
+    L.g[L.cells[0][0]][L.cells[0][1]].ang+=90;
+    guard++;
+  }
+  L.par=Math.max(L.par,1);
+  moves=0;over=false;
+  tLeft=cfg.t;gLeft=cfg.g;
+  $('lv').textContent='NIVEL '+(i+1)+'/3';
+  $('ln').textContent=cfg.name;
+  $('mv').textContent=0;
+  $('pt').textContent=score;
+  setMsg('Conecta el puerto cian con el magenta',false);
+  show('s1');
+  render();
+  paint();
+  clearInterval(timer);
+  timer=setInterval(tick,100);
+  updateHud();
+}
+
+function updateHud(){
+  $('tb').style.width=Math.max(0,tLeft/LV[li].t*100)+'%';
+  $('gl').textContent=Math.ceil(Math.max(0,gLeft));
+}
+
+function tick(){
+  if(over)return;
+  tLeft-=0.1;gLeft-=0.1;
+  if(gLeft<=0){glitch();gLeft=LV[li].g;}
+  updateHud();
+  if(tLeft<=0){lose();}
+}
+
+function glitch(){
+  var c=L.cells[rnd(L.cells.length)];
+  var t=L.g[c[0]][c[1]];
+  rotate(t);
+  t.el.classList.remove('zap');
+  void t.el.offsetWidth;
+  t.el.classList.add('zap');
+  setMsg('⚠ Interferencia: una pieza se ha desviado',true);
+  setTimeout(function(){if(!over)setMsg('Reajusta la ruta',false)},1800);
+  if(paint())win();
+}
+
+function win(){
+  over=true;clearInterval(timer);
+  var bonus=Math.ceil(tLeft)*2;
+  var pts=100+bonus;
+  score+=pts;
+  solved++;
+  totalMoves+=moves;
+  movesSolved+=moves;
+  parSum+=L.par;
+  $('pt').textContent=score;
+  overlay('CIRCUITO CERRADO','+'+pts+' puntos',LV[li].fl+' ('+moves+' giros, mínimo estimado '+L.par+').');
+}
+
+function lose(){
+  over=true;clearInterval(timer);
+  totalMoves+=moves;
+  overlay('APAGÓN','Sin energía',"El circuito se quedó sin tiempo. Los sistemas reales también fallan: lo importante es qué aprendes para el siguiente intento.");
+}
+
+function overlay(tag,head,txt){
+  setTimeout(function(){
+    $('ot').textContent=tag;
+    $('oh').textContent=head;
+    $('op').textContent=txt;
+    $('on').textContent=(li<LV.length-1)?'SIGUIENTE CIRCUITO':'VER MI RESULTADO';
+    $('ov').classList.add('on');
+  },tag==='CIRCUITO CERRADO'?500:100);
+}
+
+var resultText='';
+function finish(){
+  var eff=parSum>0?movesSolved/parSum:9;
+  var name,desc;
+  if(solved===3&&eff<=1.7){name='Cartografía del Electrón Preciso';desc='Ves el camino antes de tocar la pieza. Tu forma de resolver es limpia, directa y eficiente: lo que la tecnología necesita para ser útil.';}
+  else if(solved===3){name='Tejido de Redes Resilientes';desc='Probaste, corregiste y aguantaste las interferencias. Tu fuerza no es la perfección, es seguir reconectando hasta que la luz llega.';}
+  else if(solved===2){name='Chispa de Prototipo Terco';desc='Dos sistemas vivos y uno en pruebas. Iteras sin rendirte, y eso es justo lo que convierte un prototipo en un avance.';}
+  else if(solved===1){name='Semilla de Voltaje Curioso';desc='Ya has encendido tu primer circuito. Con algo más de calma y práctica, tu red llegará mucho más lejos.';}
+  else{name='Apagón Fértil';desc='A veces hay que apagarlo todo para entender cómo fluye la energía. Vuelve a intentarlo: ahora conoces el terreno.';}
+  $('rn').textContent=name;
+  $('rd').textContent=desc;
+  $('r1').textContent=solved+'/3';
+  $('r2').textContent=totalMoves;
+  $('r3').textContent=score;
+  resultText='Mi perfil en «Sendero del Electrón»: '+name+' ⚡ '+solved+'/3 circuitos, '+score+' puntos. ¿Cierras tú el circuito? https://www.elcodigodeaya.com';
+  show('s2');
+}
+
+$('go').addEventListener('click',function(){
+  li=0;score=0;solved=0;totalMoves=0;parSum=0;movesSolved=0;
+  startLevel(0);
+});
+$('on').addEventListener('click',function(){
+  $('ov').classList.remove('on');
+  if(li<LV.length-1)startLevel(li+1);else finish();
+});
+$('again').addEventListener('click',function(){
+  $('note').textContent='';
+  show('s0');
+});
+$('sh').addEventListener('click',function(){
+  var note=$('note');
+  if(navigator.share){
+    navigator.share({title:'Sendero del Electrón',text:resultText}).catch(function(){});
+  }else if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(resultText).then(function(){note.textContent='Texto copiado. ¡Pégalo donde quieras!'},function(){note.textContent=resultText});
+  }else{
+    note.textContent=resultText;
+  }
+});
+window.addEventListener('resize',placePorts);
+
+/* Fondo animado: rejilla y partículas */
+var cv=$('bg'),cx=cv.getContext('2d'),W=0,H=0,off=0,ps=[];
+function size(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
+size();window.addEventListener('resize',size);
+for(var i=0;i<45;i++)ps.push({x:Math.random(),y:Math.random(),v:0.0003+Math.random()*0.0008,c:['#00F0FF','#FF2BD6','#39FF88'][i%3],s:1+Math.random()*2});
+function draw(){
+  cx.fillStyle='#050A1A';cx.fillRect(0,0,W,H);
+  off=(off+0.35)%40;
+  cx.strokeStyle='rgba(0,240,255,0.08)';cx.lineWidth=1;
+  cx.beginPath();
+  for(var x=-40+off;x<W;x+=40){cx.moveTo(x,0);cx.lineTo(x,H);}
+  for(var y=-40+off;y<H;y+=40){cx.moveTo(0,y);cx.lineTo(W,y);}
+  cx.stroke();
+  for(var k=0;k<ps.length;k++){
+    var p=ps[k];
+    p.y-=p.v;if(p.y<0){p.y=1;p.x=Math.random();}
+    cx.fillStyle=p.c;cx.globalAlpha=0.7;
+    cx.beginPath();cx.arc(p.x*W,p.y*H,p.s,0,6.283);cx.fill();
+  }
+  cx.globalAlpha=1;
+  requestAnimationFrame(draw);
+}
+draw();
+})();
+</script>
+</body>
+</html>
